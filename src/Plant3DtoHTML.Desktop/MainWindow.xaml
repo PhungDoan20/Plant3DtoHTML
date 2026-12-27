@@ -1,0 +1,413 @@
+<Window x:Class="Plant3DtoHTML.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Plant 3D Offline Viewer"
+        Width="1440"
+        Height="900"
+        MinWidth="960"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        Background="{StaticResource CuiCanvasBg}"
+        Foreground="{StaticResource CuiTextPrimary}"
+        FontFamily="Segoe UI"
+        FontSize="12"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        PreviewDragOver="OnWindowPreviewDragOver"
+        Drop="OnWindowDrop"
+        PreviewKeyDown="OnWindowPreviewKeyDown">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="34" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Compact AutoCAD CUI Classic Top Toolbar -->
+        <Border Grid.Row="0"
+                Background="{StaticResource CuiToolbarGrad}"
+                BorderBrush="{StaticResource CuiBorder}"
+                BorderThickness="0,0,0,1"
+                Padding="6,0">
+            <DockPanel LastChildFill="False">
+                <!-- Left Action Buttons -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnOpen"
+                            Content="Open..."
+                            Style="{StaticResource CuiToolbarButton}"
+                            ToolTip="Open .p3dview, .html, or .p3dweb model file (Ctrl+O)"
+                            Click="OnOpenClick" />
+                    <Button x:Name="BtnAppend"
+                            Content="+ Append .p3dweb"
+                            Style="{StaticResource CuiToolbarButton}"
+                            IsEnabled="False"
+                            ToolTip="Append another .p3dweb area or discipline package into the active 3D scene"
+                            Click="OnAppendClick" />
+                    <Button x:Name="BtnAppendDwg"
+                            Content="+ Append DWG..."
+                            Style="{StaticResource CuiToolbarButton}"
+                            IsEnabled="True"
+                            ToolTip="Open or append one or more AutoCAD Plant 3D .dwg files directly in background (Navisworks Mode)"
+                            Click="OnAppendDwgClick" />
+
+                    <Border Width="1" Height="18" Background="{StaticResource CuiInnerBorder}" Margin="6,0" />
+
+                    <Button x:Name="BtnSave"
+                            Content="Save"
+                            Style="{StaticResource CuiToolbarButton}"
+                            IsEnabled="False"
+                            ToolTip="Save review pins, viewpoints, and markups directly to disk without a Save As dialog (Ctrl+S)"
+                            Click="OnSaveClick" />
+                    <Button x:Name="BtnSaveAs"
+                            Content="Save As..."
+                            Style="{StaticResource CuiToolbarButton}"
+                            IsEnabled="False"
+                            ToolTip="Save a copy as .p3dview with optional AES-256-GCM encryption (Ctrl+Shift+S)"
+                            Click="OnSaveAsClick" />
+                    <Button x:Name="BtnSync"
+                            Content="Sync"
+                            Style="{StaticResource CuiToolbarButton}"
+                            IsEnabled="False"
+                            ToolTip="Sync latest review changes from disk or shared folder in ~10 ms without reloading 3D geometry (F5)"
+                            Click="OnSyncClick" />
+                    <Button x:Name="BtnRefreshDwg"
+                            Content="Refresh"
+                            Style="{StaticResource CuiToolbarButton}"
+                            IsEnabled="False"
+                            ToolTip="Refresh 3D model from linked source DWG(s) while preserving pins, views, redlines, and appended packages"
+                            Click="OnRefreshDwgClick" />
+                    <Button x:Name="BtnCancelRefresh"
+                            Content="Cancel"
+                            Style="{StaticResource CuiToolbarButton}"
+                            Visibility="Collapsed"
+                            ToolTip="Cancel background DWG operation"
+                            Click="OnCancelRefreshClick" />
+
+                    <Border Width="1" Height="18" Background="{StaticResource CuiInnerBorder}" Margin="6,0" />
+
+                    <Button x:Name="BtnRegisterAssoc"
+                            Content="Register .p3dview"
+                            Style="{StaticResource CuiToolbarButton}"
+                            ToolTip="Register .p3dview double-click Windows file association for the current user (no Admin required)"
+                            Click="OnRegisterAssocClick" />
+                </StackPanel>
+
+                <!-- Right DWG Link, Encryption & Air-Gap Badges -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                    <Button x:Name="BtnDwgSources"
+                            Content="DWG: Linked"
+                            Visibility="Collapsed"
+                            Style="{StaticResource CuiBadgeButton}"
+                            Background="{StaticResource CuiBadgeSafeBg}"
+                            BorderBrush="{StaticResource CuiBadgeSafeBorder}"
+                            Foreground="{StaticResource CuiBadgeSafeFg}"
+                            Margin="0,0,6,0"
+                            ToolTip="View linked source DWG, XREF, and appended area DWG status"
+                            Click="OnDwgSourcesClick" />
+
+                    <Popup x:Name="PopupDwgSources"
+                           PlacementTarget="{Binding ElementName=BtnDwgSources}"
+                           Placement="Bottom"
+                           VerticalOffset="4"
+                           StaysOpen="False"
+                           AllowsTransparency="False">
+                        <Border Background="#F7F7F7"
+                                BorderBrush="#7A7A7A"
+                                BorderThickness="1"
+                                MinWidth="470"
+                                MaxWidth="620">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!-- Popup Header -->
+                                <Border Grid.Row="0"
+                                        Background="#EAEAEA"
+                                        BorderBrush="#C4C4C4"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="10,7">
+                                    <DockPanel LastChildFill="True">
+                                        <TextBlock x:Name="TxtDwgPopupExportTime"
+                                                   DockPanel.Dock="Right"
+                                                   Foreground="{StaticResource CuiTextMuted}"
+                                                   FontSize="10.5"
+                                                   VerticalAlignment="Center"
+                                                   Margin="12,0,0,0" />
+                                        <TextBlock Text="Linked Source DWG Files"
+                                                   FontWeight="SemiBold"
+                                                   FontSize="12"
+                                                   Foreground="{StaticResource CuiTextPrimary}"
+                                                   VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- Linked File List -->
+                                <ScrollViewer Grid.Row="1"
+                                              MaxHeight="280"
+                                              VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled"
+                                              Background="White">
+                                    <ItemsControl x:Name="ListDwgSources" Padding="6,4">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="#E2E2E2"
+                                                        BorderThickness="0,0,0,1"
+                                                        Padding="6,6">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Border Grid.Column="0"
+                                                                Background="{Binding RoleBg}"
+                                                                BorderBrush="{Binding RoleBorder}"
+                                                                BorderThickness="1"
+                                                                Padding="5,1"
+                                                                Margin="0,1,8,0"
+                                                                VerticalAlignment="Top">
+                                                            <TextBlock Text="{Binding RoleLabel}"
+                                                                       Foreground="{Binding RoleFg}"
+                                                                       FontSize="10"
+                                                                       FontWeight="SemiBold" />
+                                                        </Border>
+
+                                                        <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                                                            <TextBlock Text="{Binding Name}"
+                                                                       FontWeight="SemiBold"
+                                                                       FontSize="11.5"
+                                                                       Foreground="{StaticResource CuiTextPrimary}"
+                                                                       TextTrimming="CharacterEllipsis" />
+                                                            <TextBlock Text="{Binding Path}"
+                                                                       FontSize="10.5"
+                                                                       Foreground="{StaticResource CuiTextMuted}"
+                                                                       TextTrimming="CharacterEllipsis"
+                                                                       ToolTip="{Binding Path}" />
+                                                        </StackPanel>
+
+                                                        <TextBlock Grid.Column="2"
+                                                                   Text="{Binding StatusText}"
+                                                                   Foreground="{Binding StatusFg}"
+                                                                   FontWeight="{Binding StatusWeight}"
+                                                                   FontSize="11"
+                                                                   VerticalAlignment="Center" />
+
+                                                        <Button Grid.Column="3"
+                                                                Content="&#x00D7;"
+                                                                Width="20"
+                                                                Height="20"
+                                                                Padding="0"
+                                                                Margin="8,0,0,0"
+                                                                FontSize="12"
+                                                                FontWeight="Bold"
+                                                                VerticalAlignment="Center"
+                                                                Style="{StaticResource CuiToolbarButton}"
+                                                                ToolTip="Remove this DWG layer from the model (instant, no AutoCAD required)"
+                                                                Visibility="{Binding CanRemove, Converter={StaticResource BoolToVis}}"
+                                                                Tag="{Binding}"
+                                                                Click="OnRemoveFederatedLayerClick" />
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+
+                                <!-- Popup Footer -->
+                                <Border Grid.Row="2"
+                                        Background="#F0F0F0"
+                                        BorderBrush="#C4C4C4"
+                                        BorderThickness="0,1,0,0"
+                                        Padding="8,6">
+                                    <DockPanel LastChildFill="False">
+                                        <Button DockPanel.Dock="Left"
+                                                Content="Check Now"
+                                                Style="{StaticResource CuiToolbarButton}"
+                                                Click="OnPopupCheckNowClick" />
+                                        <Button x:Name="BtnPopupRefresh"
+                                                DockPanel.Dock="Left"
+                                                Content="Refresh from DWG"
+                                                Style="{StaticResource CuiToolbarButton}"
+                                                Margin="4,0,0,0"
+                                                Click="OnRefreshDwgClick" />
+                                        <Button x:Name="BtnPopupAddDwg"
+                                                DockPanel.Dock="Left"
+                                                Content="+ Add DWG..."
+                                                Style="{StaticResource CuiToolbarButton}"
+                                                Margin="4,0,0,0"
+                                                ToolTip="Add one or more AutoCAD .dwg files into this model"
+                                                Click="OnAppendDwgClick" />
+                                        <Button DockPanel.Dock="Right"
+                                                Content="Close"
+                                                Style="{StaticResource CuiToolbarButton}"
+                                                Click="OnPopupCloseClick" />
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </Popup>
+
+                    <Border x:Name="BadgeEncrypted"
+                            Visibility="Collapsed"
+                            Background="{StaticResource CuiBadgeLockBg}"
+                            BorderBrush="{StaticResource CuiBadgeLockBorder}"
+                            BorderThickness="1"
+                            Padding="7,2"
+                            Margin="0,0,6,0"
+                            ToolTip="Protected with AES-256-GCM (PBKDF2-HMAC-SHA256, 600,000 iterations). Derived key is held in memory only.">
+                        <TextBlock Text="AES-256 ENCRYPTED"
+                                   Foreground="{StaticResource CuiBadgeLockFg}"
+                                   FontWeight="SemiBold"
+                                   FontSize="10.5"
+                                   VerticalAlignment="Center" />
+                    </Border>
+
+                    <Border Background="{StaticResource CuiBadgeSafeBg}"
+                            BorderBrush="{StaticResource CuiBadgeSafeBorder}"
+                            BorderThickness="1"
+                            Padding="7,2"
+                            ToolTip="100% Air-Gapped Offline Sandbox: All external HTTP, HTTPS, and WebSocket requests outside https://p3d.local/ are blocked (403).">
+                        <TextBlock Text="OFFLINE AIR-GAP"
+                                   Foreground="{StaticResource CuiBadgeSafeFg}"
+                                   FontWeight="SemiBold"
+                                   FontSize="10.5"
+                                   VerticalAlignment="Center" />
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Non-Blocking Alert Banner (External Disk Sync / Source DWG Modified — Never Auto-Reloads) -->
+        <Border x:Name="AlertBanner"
+                Grid.Row="1"
+                Visibility="Collapsed"
+                Background="{StaticResource CuiBannerDwgBg}"
+                BorderBrush="{StaticResource CuiBannerDwgBorder}"
+                BorderThickness="0,0,0,1"
+                Padding="10,4">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                    <Button x:Name="BtnBannerSync"
+                            Content="Sync"
+                            Visibility="Collapsed"
+                            Height="22"
+                            Padding="10,0"
+                            Style="{StaticResource CuiToolbarButton}"
+                            Click="OnBannerSyncClick" />
+                    <Button x:Name="BtnBannerRefresh"
+                            Content="Refresh"
+                            Visibility="Collapsed"
+                            Height="22"
+                            Padding="10,0"
+                            Style="{StaticResource CuiToolbarButton}"
+                            Click="OnRefreshDwgClick" />
+                    <Button x:Name="BtnBannerDetails"
+                            Content="Details"
+                            Visibility="Collapsed"
+                            Height="22"
+                            Padding="9,0"
+                            Style="{StaticResource CuiToolbarButton}"
+                            Click="OnBannerDetailsClick" />
+                    <Button x:Name="BtnBannerDismiss"
+                            Content="&#x00D7;"
+                            Height="22"
+                            Width="22"
+                            Padding="0"
+                            Margin="4,0,0,0"
+                            FontSize="13"
+                            FontWeight="Bold"
+                            ToolTip="Dismiss alert"
+                            Style="{StaticResource CuiToolbarButton}"
+                            Click="OnBannerDismissClick" />
+                </StackPanel>
+
+                <TextBlock x:Name="TxtAlertBanner"
+                           Text=""
+                           Foreground="{StaticResource CuiBannerDwgFg}"
+                           FontSize="11.5"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+
+        <!-- Main Viewer Surface -->
+        <Grid Grid.Row="2" Background="#DCE0E5">
+            <wv2:WebView2 x:Name="ViewerWebView"
+                          Visibility="Collapsed"
+                          AllowExternalDrop="False" />
+
+            <!-- Offline Welcome Overlay (shown before a model is opened) -->
+            <Grid x:Name="WelcomeOverlay" Background="#E4E7EB">
+                <Border Width="540"
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Background="#F7F7F7"
+                        BorderBrush="{StaticResource CuiBorder}"
+                        BorderThickness="1"
+                        Padding="24,22">
+                    <StackPanel>
+                        <TextBlock Text="Plant 3D Offline Secure Desktop Viewer"
+                                   FontSize="17"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource CuiTextPrimary}" />
+                        <TextBlock Text="Air-gapped WebGL2 3D engineering viewer for .p3dview, .html, and .p3dweb plant models."
+                                   Foreground="{StaticResource CuiTextMuted}"
+                                   FontSize="12"
+                                   Margin="0,4,0,16"
+                                   TextWrapping="Wrap" />
+
+                        <Border Background="White"
+                                BorderBrush="{StaticResource CuiInnerBorder}"
+                                BorderThickness="1"
+                                Padding="16,14"
+                                Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Open a Model"
+                                           FontWeight="SemiBold"
+                                           Margin="0,0,0,6" />
+                                <TextBlock Text="Drag and drop a .p3dview (plain or AES-256 encrypted), legacy .html, .p3dweb, or .dwg file(s) anywhere onto this window, or click below to browse."
+                                           Foreground="{StaticResource CuiTextMuted}"
+                                           TextWrapping="Wrap"
+                                           FontSize="11.5"
+                                           Margin="0,0,0,12" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Open Model File..."
+                                            Style="{StaticResource CuiDialogButton}"
+                                            Click="OnOpenClick"
+                                            Margin="0,0,8,0" />
+                                    <Button Content="Register .p3dview File Association"
+                                            Style="{StaticResource CuiDialogButton}"
+                                            Click="OnRegisterAssocClick" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Margin="2,0">
+                            <TextBlock Text="Security &amp; Workflow Highlights:" FontWeight="SemiBold" FontSize="11.5" Margin="0,0,0,4" />
+                            <TextBlock Text="&#x2022; Strict offline air-gap: serves embedded viewer assets only on https://p3d.local/ (external requests return 403)."
+                                       Foreground="{StaticResource CuiTextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,1" />
+                            <TextBlock Text="&#x2022; Hardened WebView2 sandbox: DevTools, browser extensions, sync, autofill, and popups disabled."
+                                       Foreground="{StaticResource CuiTextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,1" />
+                            <TextBlock Text="&#x2022; Native C# file engine: zero-dialog in-place Save (Ctrl+S) with conflict guard and ~10 ms shared-folder Sync."
+                                       Foreground="{StaticResource CuiTextMuted}" FontSize="11" TextWrapping="Wrap" Margin="0,1" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

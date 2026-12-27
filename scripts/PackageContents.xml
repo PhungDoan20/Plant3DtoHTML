@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ApplicationPackage
+  SchemaVersion="1.0"
+  AutodeskProduct="AutoCAD"
+  ProductType="Application"
+  Name="Plant3DtoHTML Mega-Viewer Exporter"
+  Description="Export AutoCAD Plant 3D models (including nested XREFs and Advance Steel / Revit proxies) into a 100% offline WebGL2 HTML 3D Viewer without Navisworks."
+  AppVersion="1.0.0"
+  Author="Plant3DtoHTML"
+  ProductCode="{88C84743-7A6B-4355-9727-79F65F54E3E1}"
+  UpgradeCode="{A6E316A6-4847-4625-B791-31B97507B270}"
+  PreferNewestAcross="AppData|ProgramFiles">
+
+  <CompanyDetails Name="Plant3DtoHTML" Url="" Email="" />
+
+  <!-- AutoCAD Plant 3D 2026 (R25.1) -->
+  <Components Description="AutoCAD Plant 3D 2026 Plugin">
+    <RuntimeRequirements
+      OS="Win64"
+      Platform="AutoCAD|Plant3D|Civil3D|MEP|ACADM"
+      SeriesMin="R25.1"
+      SeriesMax="R25.1"
+      SupportPath="./Contents/2026" />
+    <ComponentEntry
+      AppName="Plant3DtoHTML"
+      Version="1.0.0"
+      ModuleName="./Contents/2026/Plant3DtoHTML.dll"
+      AppDescription="Mega-Scale 3D HTML Exporter for AutoCAD Plant 3D 2026"
+      LoadOnAutoCADStartup="true"
+      LoadOnCommandInvocation="true">
+      <Commands GroupName="PLANT3DTOHTML">
+        <Command Local="P3D2HTML" Global="P3D2HTML" />
+        <Command Local="P3D2HTMLSEL" Global="P3D2HTMLSEL" />
+        <Command Local="P3D2HTMLAREA" Global="P3D2HTMLAREA" />
+        <Command Local="P3D2HTMLQUICK" Global="P3D2HTMLQUICK" />
+        <Command Local="P3D2HTMLREFRESH" Global="P3D2HTMLREFRESH" />
+        <Command Local="P3D2HTMLHEADLESS" Global="P3D2HTMLHEADLESS" />
+      </Commands>
+    </ComponentEntry>
+  </Components>
+
+  <!-- AutoCAD Plant 3D 2027 (R26.0) -->
+  <Components Description="AutoCAD Plant 3D 2027 Plugin">
+    <RuntimeRequirements
+      OS="Win64"
+      Platform="AutoCAD|Plant3D|Civil3D|MEP|ACADM"
+      SeriesMin="R26.0"
+      SeriesMax="R26.0"
+      SupportPath="./Contents/2027" />
+    <ComponentEntry
+      AppName="Plant3DtoHTML"
+      Version="1.0.0"
+      ModuleName="./Contents/2027/Plant3DtoHTML.dll"
+      AppDescription="Mega-Scale 3D HTML Exporter for AutoCAD Plant 3D 2027"
+      LoadOnAutoCADStartup="true"
+      LoadOnCommandInvocation="true">
+      <Commands GroupName="PLANT3DTOHTML">
+        <Command Local="P3D2HTML" Global="P3D2HTML" />
+        <Command Local="P3D2HTMLSEL" Global="P3D2HTMLSEL" />
+        <Command Local="P3D2HTMLAREA" Global="P3D2HTMLAREA" />
+        <Command Local="P3D2HTMLQUICK" Global="P3D2HTMLQUICK" />
+        <Command Local="P3D2HTMLREFRESH" Global="P3D2HTMLREFRESH" />
+        <Command Local="P3D2HTMLHEADLESS" Global="P3D2HTMLHEADLESS" />
+      </Commands>
+    </ComponentEntry>
+  </Components>
+
+</ApplicationPackage>

@@ -1,0 +1,23 @@
+# .NET / Visual Studio build outputs
+[Bb]in/
+[Oo]bj/
+[Dd]ist/
+.vs/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+*.nupkg
+
+# Local runtime logs, crash reports & AutoCAD lock/backup files
+ErrorReports/
+*.log
+*.tmp
+*.bak
+*.dwl
+*.dwl2
+
+# Large sample viewer outputs
+samples/

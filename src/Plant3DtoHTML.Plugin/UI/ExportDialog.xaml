@@ -1,0 +1,1390 @@
+<Window x:Class="Plant3DtoHTML.Plugin.UI.ExportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Plant3DtoHTML &#x2014; Export Offline 3D Viewer"
+        Width="860" Height="620"
+        MinWidth="740" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Background="#ECECEC"
+        Foreground="#1E1E1E"
+        FontFamily="Segoe UI"
+        FontSize="12"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <Window.Resources>
+        <!-- Classic AutoCAD CUI Palette Brushes -->
+        <SolidColorBrush x:Key="CuiCanvasBg" Color="#ECECEC" />
+        <SolidColorBrush x:Key="CuiBorder" Color="#9D9D9D" />
+        <SolidColorBrush x:Key="CuiInnerBorder" Color="#B5B5B5" />
+        <SolidColorBrush x:Key="CuiGridLine" Color="#DCDCDC" />
+        <SolidColorBrush x:Key="CuiRailBg" Color="#CFCFCF" />
+        <SolidColorBrush x:Key="CuiCategoryBg" Color="#C2C2C2" />
+        <SolidColorBrush x:Key="CuiCategoryHover" Color="#B6B6B6" />
+        <SolidColorBrush x:Key="CuiToolbarBg" Color="#F0F0F0" />
+        <SolidColorBrush x:Key="CuiHelpBg" Color="#EFEFEF" />
+        <SolidColorBrush x:Key="CuiSelectBg" Color="#3399FF" />
+        <SolidColorBrush x:Key="CuiRowFocusBg" Color="#DCEBFA" />
+        <SolidColorBrush x:Key="CuiMutedText" Color="#595959" />
+
+        <LinearGradientBrush x:Key="CuiPaneHeaderBg" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#FAFAFA" Offset="0.0" />
+            <GradientStop Color="#EBEBEB" Offset="0.52" />
+            <GradientStop Color="#DCDCDC" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="CuiButtonBg" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#F8F8F8" Offset="0.0" />
+            <GradientStop Color="#ECECEC" Offset="0.5" />
+            <GradientStop Color="#DCDCDC" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="CuiButtonHoverBg" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#EAF6FD" Offset="0.0" />
+            <GradientStop Color="#D9F0FC" Offset="0.5" />
+            <GradientStop Color="#BEE6FD" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="CuiButtonPressedBg" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#C4E5F6" Offset="0.0" />
+            <GradientStop Color="#98D1EF" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <LinearGradientBrush x:Key="CuiColHeaderBg" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#F9F9F9" Offset="0.0" />
+            <GradientStop Color="#E8E8E8" Offset="1.0" />
+        </LinearGradientBrush>
+
+        <!-- Classic Windows / AutoCAD Dialog Button -->
+        <Style x:Key="CuiDialogButton" TargetType="Button">
+            <Setter Property="Height" Value="25" />
+            <Setter Property="MinWidth" Value="82" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Background" Value="{StaticResource CuiButtonBg}" />
+            <Setter Property="Foreground" Value="#1E1E1E" />
+            <Setter Property="BorderBrush" Value="#8E8E8E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                SnapsToDevicePixels="True">
+                            <Border x:Name="InnerBd" BorderThickness="1" BorderBrush="Transparent" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  RecognizesAccessKey="True" />
+                            </Border>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsDefault" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3C7FB1" />
+                                <Setter TargetName="InnerBd" Property="BorderBrush" Value="#8CC7F7" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CuiButtonHoverBg}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#3C7FB1" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CuiButtonPressedBg}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2C628B" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Background" Value="#F2F2F2" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#BDBDBD" />
+                                <Setter Property="Foreground" Value="#9A9A9A" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Compact CUI Toolbar / Inline Action Button -->
+        <Style x:Key="CuiMiniButton" TargetType="Button" BasedOn="{StaticResource CuiDialogButton}">
+            <Setter Property="Height" Value="21" />
+            <Setter Property="MinWidth" Value="22" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+
+        <!-- Pane Collapse Double-Chevron Button -->
+        <Style x:Key="CuiChevronButton" TargetType="Button">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#D6E8FA" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#7DA2CE" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#C1DCF8" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#5C8CC0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- AutoCAD Property Grid Category Header Bar -->
+        <Style x:Key="CuiCategoryHeaderBtn" TargetType="Button">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="{StaticResource CuiCategoryBg}" />
+            <Setter Property="Foreground" Value="#1A1A1A" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+            <Setter Property="BorderBrush" Value="#A5A5A5" />
+            <Setter Property="Height" Value="21" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource CuiCategoryHover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Property Grid Inline TextBox -->
+        <Style x:Key="CuiPropTextBox" TargetType="TextBox">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="#1E1E1E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="3,1" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Height" Value="21" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#3399FF" />
+                    <Setter Property="Background" Value="#FFFFFF" />
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="#C4C4C4" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Property Grid Inline PasswordBox -->
+        <Style x:Key="CuiPropPasswordBox" TargetType="PasswordBox">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Foreground" Value="#1E1E1E" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Padding" Value="3,1" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Height" Value="21" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Style.Triggers>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#3399FF" />
+                    <Setter Property="Background" Value="#FFFFFF" />
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="#C4C4C4" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Property Grid Inline ComboBox -->
+        <Style x:Key="CuiComboBox" TargetType="ComboBox">
+            <Setter Property="Height" Value="21" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="#1E1E1E" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#B0B0B0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <!-- Property Grid Inline CheckBox -->
+        <Style x:Key="CuiPropCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#1E1E1E" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="3,0,0,0" />
+        </Style>
+
+        <!-- Classic CUI Packaging Mode ListBoxItem (Blue Selection Row) -->
+        <Style x:Key="CuiModeListItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="#1E1E1E" />
+            <Setter Property="Background" Value="White" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="#EFEFEF"
+                                BorderThickness="0,0,0,1"
+                                Padding="5,4">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#EAF3FC" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3399FF" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource CuiCanvasBg}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Classic AutoCAD CUI Top Tab Strip & Active Drawing Context Bar -->
+        <Border Grid.Row="0" Background="#E4E4E4" BorderBrush="#A6A6A6" BorderThickness="0,0,0,1" Padding="8,4,8,0">
+            <DockPanel LastChildFill="True">
+                <!-- Classic CUI Top Tabs: Export Configuration | Linked Models / Refresh -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Bottom">
+                    <Button x:Name="BtnTabExport"
+                            Click="BtnTabExport_Click"
+                            Cursor="Hand"
+                            Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,3,0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <ContentPresenter />
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Border x:Name="TabBorderExport"
+                                Background="{StaticResource CuiCanvasBg}"
+                                BorderBrush="#9D9D9D" BorderThickness="1,1,1,0"
+                                Padding="11,3,11,4" Margin="0,0,0,-1">
+                            <TextBlock x:Name="TxtTabExportLabel"
+                                       Text="Export Configuration"
+                                       FontWeight="SemiBold" FontSize="11.5" Foreground="#1A1A1A" />
+                        </Border>
+                    </Button>
+
+                    <Button x:Name="BtnTabLinked"
+                            Click="BtnTabLinked_Click"
+                            Cursor="Hand"
+                            Background="Transparent" BorderThickness="0" Padding="0">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <ContentPresenter />
+                            </ControlTemplate>
+                        </Button.Template>
+                        <Border x:Name="TabBorderLinked"
+                                Background="#D8D8D8"
+                                BorderBrush="#A6A6A6" BorderThickness="1,1,1,0"
+                                Padding="11,3,11,3" Margin="0,2,0,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtTabLinkedLabel"
+                                           Text="Linked Models / Refresh"
+                                           FontWeight="Normal" FontSize="11.5" Foreground="#333333"
+                                           VerticalAlignment="Center" />
+                                <Border x:Name="BadgeLinkedModified"
+                                        Background="#FFF4D6" BorderBrush="#D98A16" BorderThickness="1"
+                                        CornerRadius="2" Padding="5,0,5,1" Margin="6,0,0,0"
+                                        VerticalAlignment="Center" Visibility="Collapsed">
+                                    <TextBlock x:Name="TxtTabLinkedBadge"
+                                               Text="0 Modified"
+                                               FontSize="10.5" FontWeight="SemiBold" Foreground="#9A5000" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                </StackPanel>
+
+                <!-- Right-aligned Active Drawing Summary -->
+                <TextBlock x:Name="TxtDrawingInfo"
+                           DockPanel.Dock="Right"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center"
+                           Margin="12,0,2,3"
+                           FontSize="11"
+                           Foreground="{StaticResource CuiMutedText}"
+                           TextTrimming="CharacterEllipsis"
+                           Text="Drawing: Model.dwg | Units: mm | Attached XREFs: 0 | Pre-selected: 0" />
+            </DockPanel>
+        </Border>
+
+        <!-- Main CUI Two-Column Split Workspace -->
+        <Grid x:Name="MainWorkspaceGrid" Grid.Row="1" Margin="8,8,8,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="46*" MinWidth="300" />
+                <ColumnDefinition Width="7" />
+                <ColumnDefinition Width="54*" MinWidth="360" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ==================== LEFT COLUMN: TREE + PACKAGING LIST ==================== -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition x:Name="RowLeftTopPane" Height="56*" MinHeight="26" />
+                    <RowDefinition Height="7" />
+                    <RowDefinition x:Name="RowLeftBottomPane" Height="44*" MinHeight="26" />
+                </Grid.RowDefinitions>
+
+                <!-- TOP-LEFT PANE: Drawing & Attached XREFs (CUI "Customizations in All Files" style) -->
+                <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource CuiBorder}" BorderThickness="1">
+                    <DockPanel>
+                        <!-- Pane Header Bar -->
+                        <Border DockPanel.Dock="Top" Height="23"
+                                Background="{StaticResource CuiPaneHeaderBg}"
+                                BorderBrush="{StaticResource CuiInnerBorder}" BorderThickness="0,0,0,1"
+                                Padding="7,0,3,0">
+                            <DockPanel>
+                                <Button x:Name="BtnToggleXrefPane" DockPanel.Dock="Right"
+                                        Style="{StaticResource CuiChevronButton}"
+                                        Click="BtnToggleXrefPane_Click"
+                                        ToolTip="Collapse / Expand Drawing &amp; XREFs pane">
+                                    <Path x:Name="IconChevronXref" Data="M 1,6 L 4.5,2.5 L 8,6 M 1,10 L 4.5,6.5 L 8,10"
+                                          Stroke="#333333" StrokeThickness="1.3" Width="9" Height="11" Stretch="None" />
+                                </Button>
+                                <TextBlock x:Name="TxtSourcePaneHeader" Text="Drawing &amp; Attached XREFs"
+                                           FontWeight="Bold" FontSize="11.5" Foreground="#1E1E1E"
+                                           VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Pane Body -->
+                        <DockPanel x:Name="BodyXrefPane">
+                            <!-- CUI Filter / Scope Toolbar Strip -->
+                            <Border DockPanel.Dock="Top" Background="{StaticResource CuiToolbarBg}"
+                                    BorderBrush="#C8C8C8" BorderThickness="0,0,0,1" Padding="5,4">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="4,0,0,0">
+                                        <Button x:Name="BtnPickSelection" Style="{StaticResource CuiMiniButton}"
+                                                Click="BtnPickSelection_Click"
+                                                ToolTip="Temporarily hide dialog and pick 3D objects in AutoCAD viewport">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Path Data="M 1,1 L 1,10 L 4,7 L 7,11 L 8.5,10 L 5.5,6 L 9.5,6 Z"
+                                                      Fill="#2B579A" Width="10" Height="11" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Pick..." VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button x:Name="BtnXrefsAll" Style="{StaticResource CuiMiniButton}"
+                                                Content="All" Margin="3,0,0,0" Click="BtnXrefsAll_Click"
+                                                ToolTip="Select all loaded XREFs" />
+                                        <Button x:Name="BtnXrefsNone" Style="{StaticResource CuiMiniButton}"
+                                                Content="None" Margin="2,0,0,0" Click="BtnXrefsNone_Click"
+                                                ToolTip="Deselect all XREFs" />
+                                    </StackPanel>
+
+                                    <ComboBox x:Name="CmbScope" Style="{StaticResource CuiComboBox}"
+                                              SelectionChanged="CmbScope_SelectionChanged"
+                                              GotKeyboardFocus="OnScopeControlFocused"
+                                              ToolTip="Choose Full Drawing, Current Selection Only, or Project / Multi-DWG Files (Navisworks Mode)">
+                                        <ComboBoxItem x:Name="CbiScopeFullDrawing" Content="Full Drawing (ModelSpace)" Tag="FullDrawing" />
+                                        <ComboBoxItem x:Name="CbiScopeSelectionOnly" Content="Current Selection Only" Tag="SelectionOnly" />
+                                        <ComboBoxItem x:Name="CbiScopeProjectMultiDwg" Content="Project / Multi-DWG Files (Navisworks Mode)" Tag="ProjectMultiDwg" />
+                                    </ComboBox>
+                                </DockPanel>
+                            </Border>
+
+                            <!-- Swappable Scope Content Area: Single-DWG XREF Tree OR Project / Multi-DWG Checklist -->
+                            <Grid>
+                                <!-- View A: White Hierarchical Drawing / XREF Tree Area -->
+                                <ScrollViewer x:Name="PanelSingleDwgView" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                              Background="White" Padding="6,5">
+                                    <StackPanel>
+                                        <!-- Root Drawing Node (mirrors red "A ACAD" root in CUI screenshot) -->
+                                        <Border Background="#F5F8FC" BorderBrush="#D9E4F1" BorderThickness="1"
+                                                Padding="5,3" Margin="0,0,0,4"
+                                                MouseLeftButtonDown="OnDrawingNodeClicked">
+                                            <StackPanel Orientation="Horizontal">
+                                                <!-- Crisp AutoCAD-style red drawing glyph -->
+                                                <Border Width="14" Height="14" Background="#C42B1C" Margin="0,0,6,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="D" Foreground="White" FontWeight="Bold" FontSize="9.5"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <TextBlock x:Name="TxtRootDrawingName" Text="Model.dwg" FontWeight="SemiBold"
+                                                           Foreground="#1A1A1A" VerticalAlignment="Center" />
+                                                <TextBlock x:Name="TxtRootDrawingMeta" Text="  (ModelSpace)"
+                                                           Foreground="#666666" FontSize="11" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Indented Tree Branch: External References -->
+                                        <Border BorderBrush="#C8C8C8" BorderThickness="1,0,0,0" Margin="7,0,0,0" Padding="8,2,0,2">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,1,0,4">
+                                                    <CheckBox x:Name="CbIncludeXrefs" IsChecked="True"
+                                                              Checked="CbIncludeXrefs_Changed" Unchecked="CbIncludeXrefs_Changed"
+                                                              GotKeyboardFocus="OnXrefControlFocused"
+                                                              VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <!-- XREF Link Icon -->
+                                                            <Path Data="M 1,3 L 5,3 L 6.5,4.5 L 12,4.5 L 12,11 L 1,11 Z"
+                                                                  Fill="#E8C96D" Stroke="#9C7E2E" StrokeThickness="0.9"
+                                                                  Width="13" Height="12" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Include Attached XREFs (Nested)"
+                                                                       FontWeight="SemiBold" FontSize="11.5" Foreground="#1E1E1E" />
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </StackPanel>
+
+                                                <!-- Child XREF Items List -->
+                                                <Border x:Name="BorderXrefList" BorderBrush="#DCDCDC" BorderThickness="1,0,0,0"
+                                                        Margin="8,0,0,0" Padding="8,0,0,0">
+                                                    <StackPanel>
+                                                        <ItemsControl x:Name="ItemsXrefs">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                              IsEnabled="{Binding IsLoaded}"
+                                                                              Margin="0,2,0,2" VerticalAlignment="Center">
+                                                                        <StackPanel Orientation="Horizontal">
+                                                                            <Path Data="M 2,1 L 9,1 L 12,4 L 12,12 L 2,12 Z M 8.5,1 L 8.5,4.5 L 12,4.5"
+                                                                                  Fill="#FFFFFF" Stroke="#6E7F91" StrokeThickness="1"
+                                                                                  Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                                            <TextBlock Text="{Binding Name}" FontSize="11.5" Foreground="#1E1E1E" />
+                                                                            <TextBlock Text="{Binding StatusSuffix}" FontSize="11" Foreground="#6B7280" Margin="4,0,0,0" />
+                                                                        </StackPanel>
+                                                                    </CheckBox>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+
+                                                        <TextBlock x:Name="TxtNoXrefs"
+                                                                   Text="(No external references attached to this drawing)"
+                                                                   FontStyle="Italic" FontSize="11" Foreground="#7A7A7A"
+                                                                   Margin="2,3,0,3" Visibility="Collapsed" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <!-- View B: AutoCAD CUI Classic Project / Multi-DWG Checklist -->
+                                <DockPanel x:Name="PanelMultiDwgView" Background="White" Visibility="Collapsed">
+                                    <!-- Compact Search & Add DWG / Folder Toolbar -->
+                                    <Border DockPanel.Dock="Top" Background="{StaticResource CuiToolbarBg}"
+                                            BorderBrush="#D0D0D0" BorderThickness="0,0,0,1" Padding="5,3">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="4,0,0,0">
+                                                <Button x:Name="BtnAddProjectDwgs" Style="{StaticResource CuiMiniButton}"
+                                                        Content="+ Add DWG..." Click="BtnAddProjectDwgs_Click"
+                                                        ToolTip="Add one or more .dwg files from any folder" />
+                                                <Button x:Name="BtnAddProjectFolder" Style="{StaticResource CuiMiniButton}"
+                                                        Content="+ Folder..." Margin="3,0,0,0" Click="BtnAddProjectFolder_Click"
+                                                        ToolTip="Passively scan a folder and subfolders for .dwg files" />
+                                            </StackPanel>
+
+                                            <Grid>
+                                                <TextBox x:Name="TxtMultiDwgFilter"
+                                                         Height="21" Padding="4,1"
+                                                         VerticalContentAlignment="Center"
+                                                         FontSize="11.5" Background="White"
+                                                         BorderBrush="#B0B0B0" BorderThickness="1"
+                                                         TextChanged="TxtMultiDwgFilter_TextChanged"
+                                                         GotKeyboardFocus="OnMultiDwgControlFocused" />
+                                                <TextBlock x:Name="TxtMultiDwgFilterHint"
+                                                           Text="Filter DWGs..."
+                                                           FontSize="11" FontStyle="Italic" Foreground="#858585"
+                                                           Margin="6,0,4,0" VerticalAlignment="Center"
+                                                           IsHitTestVisible="False" />
+                                            </Grid>
+                                        </DockPanel>
+                                    </Border>
+
+                                    <!-- Bottom Option & Summary Strip -->
+                                    <StackPanel DockPanel.Dock="Bottom">
+                                        <Border Background="#F7F7F7" BorderBrush="#DCDCDC" BorderThickness="0,1,0,0" Padding="6,4">
+                                            <CheckBox x:Name="CbIncludeXrefsInMultiDwg"
+                                                      IsChecked="False"
+                                                      Style="{StaticResource CuiPropCheckBox}"
+                                                      Margin="0"
+                                                      GotKeyboardFocus="OnMultiDwgXrefOptionFocused"
+                                                      Content="Include XREFs inside selected DWGs"
+                                                      ToolTip="Off by default (fastest, zero geometry duplication). When checked, nested XREFs inside each selected DWG are also extracted while automatically skipping any cross-XREF whose full path is already directly selected in this list." />
+                                        </Border>
+                                        <Border Background="#EFEFEF" BorderBrush="#DCDCDC" BorderThickness="0,1,0,0" Padding="6,3">
+                                            <TextBlock x:Name="TxtMultiDwgSummary"
+                                                       Text="Selected: 0 of 0 DWGs (0.0 MB) &#x2014; extracts in background without attaching XREFs"
+                                                       FontSize="10.5" Foreground="#444444"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- Scrollable Multi-DWG Checklist -->
+                                    <Grid>
+                                        <ListBox x:Name="ListProjectDwgs"
+                                                 BorderThickness="0"
+                                                 Background="White"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                 VirtualizingStackPanel.IsVirtualizing="True"
+                                                 VirtualizingStackPanel.VirtualizationMode="Recycling"
+                                                 GotKeyboardFocus="OnMultiDwgControlFocused">
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                    <Setter Property="Padding" Value="5,2" />
+                                                    <Setter Property="BorderThickness" Value="0" />
+                                                    <Setter Property="Background" Value="Transparent" />
+                                                    <Style.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter Property="Background" Value="#F2F7FC" />
+                                                        </Trigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid ToolTip="{Binding ToolTipText}">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <CheckBox Grid.Column="0"
+                                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                  HorizontalAlignment="Left"
+                                                                  VerticalAlignment="Center">
+                                                            <Grid>
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <Path Grid.Column="0"
+                                                                      Data="M 2,1 L 9,1 L 12,4 L 12,12 L 2,12 Z M 8.5,1 L 8.5,4.5 L 12,4.5"
+                                                                      Fill="#FFFFFF" Stroke="#6E7F91" StrokeThickness="1"
+                                                                      Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                                <TextBlock Grid.Column="1"
+                                                                           Text="{Binding RelativeDisplayPath}"
+                                                                           FontSize="11.5" Foreground="#1E1E1E"
+                                                                           TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock Grid.Column="2"
+                                                                           Text=" (Active)"
+                                                                           FontSize="10.5" FontWeight="SemiBold" Foreground="#1D5B9B"
+                                                                           Visibility="{Binding ActiveBadgeVisibility}"
+                                                                           VerticalAlignment="Center" />
+                                                            </Grid>
+                                                        </CheckBox>
+                                                        <TextBlock Grid.Column="1"
+                                                                   Text="{Binding FormattedSize}"
+                                                                   FontSize="10.5" Foreground="#6B7280"
+                                                                   Margin="8,0,3,0" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+
+                                        <TextBlock x:Name="TxtNoProjectDwgs"
+                                                   Text="No .dwg files discovered. Click '+ Add DWG...' or '+ Folder...' to select drawings."
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   TextAlignment="Center" TextWrapping="Wrap" Margin="16"
+                                                   FontStyle="Italic" FontSize="11" Foreground="#7A7A7A"
+                                                   Visibility="Collapsed" IsHitTestVisible="False" />
+                                    </Grid>
+                                </DockPanel>
+                            </Grid>
+                        </DockPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Horizontal Splitter between Left-Top and Left-Bottom Panes -->
+                <GridSplitter x:Name="SplitterLeftPanes" Grid.Row="1" Height="7" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                              Background="Transparent" ResizeDirection="Rows" />
+
+                <!-- BOTTOM-LEFT PANE: Output Packaging Mode (CUI "Command List" table style) -->
+                <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource CuiBorder}" BorderThickness="1">
+                    <DockPanel>
+                        <!-- Pane Header Bar -->
+                        <Border DockPanel.Dock="Top" Height="23"
+                                Background="{StaticResource CuiPaneHeaderBg}"
+                                BorderBrush="{StaticResource CuiInnerBorder}" BorderThickness="0,0,0,1"
+                                Padding="7,0,3,0">
+                            <DockPanel>
+                                <Button x:Name="BtnToggleModePane" DockPanel.Dock="Right"
+                                        Style="{StaticResource CuiChevronButton}"
+                                        Click="BtnToggleModePane_Click"
+                                        ToolTip="Collapse / Expand Output Packaging Mode pane">
+                                    <Path x:Name="IconChevronMode" Data="M 1,6 L 4.5,2.5 L 8,6 M 1,10 L 4.5,6.5 L 8,10"
+                                          Stroke="#333333" StrokeThickness="1.3" Width="9" Height="11" Stretch="None" />
+                                </Button>
+                                <TextBlock Text="Output Packaging Mode (100% Offline)"
+                                           FontWeight="Bold" FontSize="11.5" Foreground="#1E1E1E"
+                                           VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Table Header + Mode List -->
+                        <DockPanel x:Name="BodyModePane">
+                            <!-- Classic Column Header Strip (mirrors "Command | Source" in CUI) -->
+                            <Border DockPanel.Dock="Top" Height="21"
+                                    Background="{StaticResource CuiColHeaderBg}"
+                                    BorderBrush="#B8B8B8" BorderThickness="0,0,0,1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="118" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" BorderBrush="#C8C8C8" BorderThickness="0,0,1,0" Padding="8,0">
+                                        <TextBlock Text="Packaging Mode" FontSize="11" Foreground="#333333" VerticalAlignment="Center" />
+                                    </Border>
+                                    <Border Grid.Column="1" Padding="7,0">
+                                        <TextBlock Text="Target Scale" FontSize="11" Foreground="#333333" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+
+                            <!-- Selectable Packaging Modes List -->
+                            <ListBox x:Name="ListOutputModes"
+                                     BorderThickness="0"
+                                     Background="White"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ItemContainerStyle="{StaticResource CuiModeListItem}"
+                                     SelectionChanged="ListOutputModes_SelectionChanged">
+                                <ListBoxItem Tag="DesktopPackage">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="113" />
+                                        </Grid.ColumnDefinitions>
+                                        <DockPanel Grid.Column="0" Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <Grid DockPanel.Dock="Left" Width="14" Height="14" Margin="2,0,7,0" VerticalAlignment="Center">
+                                                <Path Data="M 7,1 L 12.5,3 L 12.5,7.2 C 12.5,10.2 10.1,12.2 7,13.2 C 3.9,12.2 1.5,10.2 1.5,7.2 L 1.5,3 Z"
+                                                      Fill="#E3F0FB" Stroke="#1D5B9B" StrokeThickness="1.1" />
+                                                <Path Data="M 4.6,7.1 L 6.3,8.8 L 9.6,5.3"
+                                                      Stroke="#1D5B9B" StrokeThickness="1.25"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                                            </Grid>
+                                            <TextBlock Text="Offline Secure Desktop Model (.p3dview)" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                        <TextBlock Grid.Column="1" Text="Recommended" FontSize="11" Opacity="0.88" VerticalAlignment="Center" Margin="2,0,0,0" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </ListBoxItem>
+
+                                <ListBoxItem Tag="SingleHtml">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="113" />
+                                        </Grid.ColumnDefinitions>
+                                        <DockPanel Grid.Column="0" Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <Path DockPanel.Dock="Left"
+                                                  Data="M 1,1 L 10,1 L 13,4 L 13,13 L 1,13 Z M 9.5,1 L 9.5,4.5 L 13,4.5"
+                                                  Fill="#E8F2FC" Stroke="#2B6CB0" StrokeThickness="1.1"
+                                                  Width="14" Height="14" Margin="2,0,7,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Single Standalone HTML (.html)" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                        <TextBlock Grid.Column="1" Text="Up to ~50k parts" FontSize="11" Opacity="0.88" VerticalAlignment="Center" Margin="2,0,0,0" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </ListBoxItem>
+
+                                <ListBoxItem Tag="ChunkedFolder">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="113" />
+                                        </Grid.ColumnDefinitions>
+                                        <DockPanel Grid.Column="0" Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <Path DockPanel.Dock="Left"
+                                                  Data="M 1,3 L 5.5,3 L 7,5 L 13,5 L 13,12 L 1,12 Z"
+                                                  Fill="#FCEFC7" Stroke="#A67C1E" StrokeThickness="1.1"
+                                                  Width="14" Height="14" Margin="2,0,7,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Chunked Offline Project Folder" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                        <TextBlock Grid.Column="1" Text="50k &#x2013; 200k+ parts" FontSize="11" Opacity="0.88" VerticalAlignment="Center" Margin="2,0,0,0" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </ListBoxItem>
+
+                                <ListBoxItem Tag="AreaPackage">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="113" />
+                                        </Grid.ColumnDefinitions>
+                                        <DockPanel Grid.Column="0" Margin="0,0,6,0" VerticalAlignment="Center">
+                                            <Path DockPanel.Dock="Left"
+                                                  Data="M 7,1 L 13,4 L 13,10 L 7,13 L 1,10 L 1,4 Z M 7,7 L 13,4 M 7,7 L 1,4 M 7,7 L 7,13"
+                                                  Fill="#E6F4EA" Stroke="#2E7D32" StrokeThickness="1.1"
+                                                  Width="14" Height="14" Margin="2,0,7,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Appendable Area Package (.p3dweb)" FontSize="11.5" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                        <TextBlock Grid.Column="1" Text="Navisworks Append" FontSize="11" Opacity="0.88" VerticalAlignment="Center" Margin="2,0,0,0" TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </ListBoxItem>
+                            </ListBox>
+                        </DockPanel>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- Vertical Splitter between Left and Right Panes -->
+            <GridSplitter Grid.Column="1" Width="7" HorizontalAlignment="Center" VerticalAlignment="Stretch"
+                          Background="Transparent" ResizeDirection="Columns" />
+
+            <!-- ==================== RIGHT COLUMN: AUTOCAD PROPERTIES GRID + HELP BOX ==================== -->
+            <Border x:Name="BorderPropsPane" Grid.Column="2" Background="White" BorderBrush="{StaticResource CuiBorder}" BorderThickness="1">
+                <DockPanel>
+                    <!-- Pane Header Bar ("Properties" with double chevron) -->
+                    <Border DockPanel.Dock="Top" Height="23"
+                            Background="{StaticResource CuiPaneHeaderBg}"
+                            BorderBrush="{StaticResource CuiInnerBorder}" BorderThickness="0,0,0,1"
+                            Padding="7,0,3,0">
+                        <DockPanel>
+                            <Button x:Name="BtnTogglePropsPane" DockPanel.Dock="Right"
+                                    Style="{StaticResource CuiChevronButton}"
+                                    Click="BtnTogglePropsPane_Click"
+                                    ToolTip="Collapse / Expand Properties pane">
+                                <Path x:Name="IconChevronProps" Data="M 1,6 L 4.5,2.5 L 8,6 M 1,10 L 4.5,6.5 L 8,10"
+                                      Stroke="#333333" StrokeThickness="1.3" Width="9" Height="11" Stretch="None" />
+                            </Button>
+                            <TextBlock Text="Properties"
+                                       FontWeight="Bold" FontSize="11.5" Foreground="#1E1E1E"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Properties Grid Body + Bottom Contextual Help Box -->
+                    <Grid x:Name="BodyPropsPane">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Classic CUI Properties Mini Toolbar (Categorized icon + Reset Defaults) -->
+                        <Border Grid.Row="0" Background="{StaticResource CuiToolbarBg}"
+                                BorderBrush="#C8C8C8" BorderThickness="0,0,0,1" Padding="5,3">
+                            <DockPanel>
+                                <!-- Recessed "Categorized" indicator badge (matches CUI Properties top-left icon) -->
+                                <Border DockPanel.Dock="Left" Background="#D8E8F8" BorderBrush="#7DA2CE" BorderThickness="1"
+                                        Padding="4,1" Margin="0,0,6,0" ToolTip="Categorized Property View">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Path Data="M 1,2 L 10,2 M 3,5.5 L 10,5.5 M 3,8.5 L 10,8.5 M 1,12 L 10,12"
+                                              Stroke="#2B579A" StrokeThickness="1.2" Width="11" Height="13" VerticalAlignment="Center" />
+                                        <TextBlock Text="Categorized" FontSize="10.5" Foreground="#1E3A5F" Margin="4,0,1,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+
+                                <Button x:Name="BtnResetDefaults" DockPanel.Dock="Right"
+                                        Style="{StaticResource CuiMiniButton}"
+                                        Content="Reset Defaults"
+                                        Click="BtnResetDefaults_Click"
+                                        ToolTip="Restore recommended Balanced quality and default export filters" />
+
+                                <TextBlock x:Name="TxtActiveModeSummary"
+                                           Text="Offline Secure Desktop Model (.p3dview)"
+                                           FontSize="11" Foreground="{StaticResource CuiMutedText}"
+                                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="2,0,8,0" />
+                            </DockPanel>
+                        </Border>
+
+                        <!-- Grouped AutoCAD Properties Grid -->
+                        <Border Grid.Row="1" Margin="4,4,4,4" BorderBrush="{StaticResource CuiInnerBorder}" BorderThickness="1" Background="White">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                <Grid>
+                                    <!-- Continuous 18px gray left margin gutter (signature AutoCAD Property Grid rail) -->
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="18" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+
+                                    <StackPanel Grid.Column="0" Grid.ColumnSpan="2">
+                                        <!-- ===== CATEGORY 1: GENERAL ===== -->
+                                        <Button Style="{StaticResource CuiCategoryHeaderBtn}" Tag="CatGeneral" Click="CategoryHeader_Click">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Path x:Name="ArrowCatGeneral" Grid.Column="0" Data="M 0,1 L 7,1 L 3.5,5.5 Z" Fill="#222222"
+                                                      Width="7" Height="6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="General" FontWeight="Bold" FontSize="11.5"
+                                                           Margin="5,0,0,0" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+
+                                        <StackPanel x:Name="PanelCatGeneral">
+                                            <!-- Row: Viewer Title -->
+                                            <Grid Tag="ViewerTitle" PreviewMouseDown="PropRow_Activated" GotKeyboardFocus="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblViewerTitle" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="Viewer Title" FontSize="11.5" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="2,1">
+                                                    <TextBox x:Name="TxtModelTitle" Style="{StaticResource CuiPropTextBox}" />
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Row: Output Path with AutoCAD [...] Browse button -->
+                                            <Grid Tag="OutputPath" PreviewMouseDown="PropRow_Activated" GotKeyboardFocus="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblOutputPath" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="Output Path" FontSize="11.5" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="2,1">
+                                                    <DockPanel>
+                                                        <Button x:Name="BtnBrowse" DockPanel.Dock="Right"
+                                                                Style="{StaticResource CuiMiniButton}"
+                                                                Content="..." Width="24" Height="21" Padding="0" Margin="2,0,0,0"
+                                                                Click="BtnBrowse_Click" ToolTip="Browse local or shared network output location" />
+                                                        <TextBox x:Name="TxtOutputPath" Style="{StaticResource CuiPropTextBox}" />
+                                                    </DockPanel>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Row: Optional AES-256 Encryption Password (.p3dview only) -->
+                                            <Grid x:Name="RowEncryptionPassword" Tag="EncryptionPassword" PreviewMouseDown="PropRow_Activated" GotKeyboardFocus="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblEncryptionPassword" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="Encryption Password" FontSize="11.5" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="2,1">
+                                                    <Grid>
+                                                        <PasswordBox x:Name="PwdExportPassword"
+                                                                     Style="{StaticResource CuiPropPasswordBox}"
+                                                                     PasswordChanged="PwdExportPassword_PasswordChanged"
+                                                                     ToolTip="Optional AES-256-GCM encryption password. Leave blank for unencrypted .p3dview." />
+                                                        <TextBlock x:Name="TxtPasswordHint"
+                                                                   Text="Optional AES-256 password (blank = none)"
+                                                                   FontSize="11"
+                                                                   FontStyle="Italic"
+                                                                   Foreground="#858585"
+                                                                   Margin="5,0,4,0"
+                                                                   VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   IsHitTestVisible="False" />
+                                                    </Grid>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Row: Open After Export -->
+                                            <Grid Tag="OpenAfterExport" PreviewMouseDown="PropRow_Activated" GotKeyboardFocus="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblOpenAfterExport" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="Open After Export" FontSize="11.5" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="3,2">
+                                                    <CheckBox x:Name="CbOpenAfterExport" Style="{StaticResource CuiPropCheckBox}" IsChecked="True">
+                                                        <TextBlock x:Name="TxtOpenAfterExportLabel" Text="Launch in Plant3DViewer.exe" TextTrimming="CharacterEllipsis" />
+                                                    </CheckBox>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Row: Link to Source DWG -->
+                                            <Grid Tag="LinkToSourceDwg" PreviewMouseDown="PropRow_Activated" GotKeyboardFocus="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblLinkToSourceDwg" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="Link to Source DWG" FontSize="11.5" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="3,2">
+                                                    <CheckBox x:Name="CbLinkToSourceDwg" Style="{StaticResource CuiPropCheckBox}" IsChecked="True">
+                                                        <TextBlock Text="Track source DWG &amp; XREFs for Refresh" TextTrimming="CharacterEllipsis" />
+                                                    </CheckBox>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+
+                                        <!-- ===== CATEGORY 2: GEOMETRY & QUALITY ===== -->
+                                        <Button Style="{StaticResource CuiCategoryHeaderBtn}" Tag="CatGeometry" Click="CategoryHeader_Click">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Path x:Name="ArrowCatGeometry" Grid.Column="0" Data="M 0,1 L 7,1 L 3.5,5.5 Z" Fill="#222222"
+                                                      Width="7" Height="6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="Geometry &amp; Quality" FontWeight="Bold" FontSize="11.5"
+                                                           Margin="5,0,0,0" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+
+                                        <StackPanel x:Name="PanelCatGeometry">
+                                            <!-- Row: Tessellation Quality -->
+                                            <Grid Tag="TessellationQuality" PreviewMouseDown="PropRow_Activated" GotKeyboardFocus="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblTessellationQuality" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="Tessellation Quality" FontSize="11.5" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="2,1">
+                                                    <ComboBox x:Name="CmbQuality" Style="{StaticResource CuiComboBox}" SelectionChanged="CmbQuality_SelectionChanged">
+                                                        <ComboBoxItem Content="Ultra-Light (Mega)" Tag="UltraLight" />
+                                                        <ComboBoxItem Content="Balanced (Recommended)" Tag="Balanced" />
+                                                        <ComboBoxItem Content="High Detail" Tag="HighDetail" />
+                                                    </ComboBox>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Row: GPU Instancing -->
+                                            <Grid Tag="GpuInstancing" PreviewMouseDown="PropRow_Activated" GotKeyboardFocus="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblGpuInstancing" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="GPU Instancing" FontSize="11.5" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="3,2">
+                                                    <CheckBox x:Name="CbEnableInstancing" Style="{StaticResource CuiPropCheckBox}" IsChecked="True">
+                                                        <TextBlock Text="Enabled (Pipes &amp; fittings)" TextTrimming="CharacterEllipsis" />
+                                                    </CheckBox>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Row: Pipe & Fitting Insulation -->
+                                            <Grid Tag="IncludeInsulation" PreviewMouseDown="PropRow_Activated" GotKeyboardFocus="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblIncludeInsulation" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="Insulation Jacket" FontSize="11.5" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="3,2">
+                                                    <CheckBox x:Name="CbIncludeInsulation" Style="{StaticResource CuiPropCheckBox}" IsChecked="True">
+                                                        <TextBlock Text="Pipes, Elbows, Tees &amp; Reducers" TextTrimming="CharacterEllipsis" />
+                                                    </CheckBox>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+
+                                        <!-- ===== CATEGORY 3: OBJECT FILTERS ===== -->
+                                        <Button Style="{StaticResource CuiCategoryHeaderBtn}" Tag="CatFilters" Click="CategoryHeader_Click">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Path x:Name="ArrowCatFilters" Grid.Column="0" Data="M 0,1 L 7,1 L 3.5,5.5 Z" Fill="#222222"
+                                                      Width="7" Height="6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="Object Filters" FontWeight="Bold" FontSize="11.5"
+                                                           Margin="5,0,0,0" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+
+                                        <StackPanel x:Name="PanelCatFilters">
+                                            <!-- Row: Fasteners -->
+                                            <Grid Tag="IncludeFasteners" PreviewMouseDown="PropRow_Activated" GotKeyboardFocus="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblIncludeFasteners" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="Fasteners" FontSize="11.5" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="3,2">
+                                                    <CheckBox x:Name="CbIncludeFasteners" Style="{StaticResource CuiPropCheckBox}" IsChecked="False">
+                                                        <TextBlock Text="Bolts, Gaskets &amp; Welds" TextTrimming="CharacterEllipsis" />
+                                                    </CheckBox>
+                                                </Border>
+                                            </Grid>
+
+                                            <!-- Row: Generic 3D Solids & Proxies -->
+                                            <Grid Tag="IncludeGenericProxy" PreviewMouseDown="PropRow_Activated" GotKeyboardFocus="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblIncludeGenericProxy" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="3D Solids &amp; Proxies" FontSize="11.5" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="3,2">
+                                                    <CheckBox x:Name="CbIncludeGenericProxy" Style="{StaticResource CuiPropCheckBox}" IsChecked="True">
+                                                        <TextBlock Text="Advance Steel &amp; Revit Proxies" TextTrimming="CharacterEllipsis" />
+                                                    </CheckBox>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+
+                                        <!-- ===== CATEGORY 4: DRAWING INFO (Read-Only Summary) ===== -->
+                                        <Button Style="{StaticResource CuiCategoryHeaderBtn}" Tag="CatDrawingInfo" Click="CategoryHeader_Click">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Path x:Name="ArrowCatDrawingInfo" Grid.Column="0" Data="M 0,1 L 7,1 L 3.5,5.5 Z" Fill="#222222"
+                                                      Width="7" Height="6" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1" Text="Drawing Context" FontWeight="Bold" FontSize="11.5"
+                                                           Margin="5,0,0,0" VerticalAlignment="Center" />
+                                            </Grid>
+                                        </Button>
+
+                                        <StackPanel x:Name="PanelCatDrawingInfo">
+                                            <Grid Tag="DrawingUnits" PreviewMouseDown="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblDrawingUnits" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="Detected Units" FontSize="11.5" Foreground="#555555" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="#FAFAFA" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="6,3">
+                                                    <TextBlock x:Name="TxtPropUnits" Text="mm" FontSize="11.5" Foreground="#555555" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                </Border>
+                                            </Grid>
+
+                                            <Grid Tag="SelectedObjects" PreviewMouseDown="PropRow_Activated">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18" />
+                                                    <ColumnDefinition Width="124" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Grid.Column="0" Background="{StaticResource CuiRailBg}" BorderBrush="#B8B8B8" BorderThickness="0,0,1,0" />
+                                                <Border x:Name="LblSelectedObjects" Grid.Column="1" Background="White" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,1,1" Padding="6,3">
+                                                    <TextBlock Text="Selected Objects" FontSize="11.5" Foreground="#555555" VerticalAlignment="Center" />
+                                                </Border>
+                                                <Border Grid.Column="2" Background="#FAFAFA" BorderBrush="{StaticResource CuiGridLine}" BorderThickness="0,0,0,1" Padding="6,2">
+                                                    <DockPanel>
+                                                        <Button x:Name="BtnPropPickSelection" DockPanel.Dock="Right" Style="{StaticResource CuiMiniButton}"
+                                                                Content="Pick..." Height="19" Click="BtnPickSelection_Click"
+                                                                ToolTip="Pick objects in AutoCAD drawing" />
+                                                        <TextBlock x:Name="TxtPropSelection" Text="0 objects (Full Drawing)"
+                                                                   FontSize="11.5" Foreground="#555555" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
+                                                    </DockPanel>
+                                                </Border>
+                                            </Grid>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </ScrollViewer>
+                        </Border>
+
+                        <!-- Contextual Help / Description Box (matches bottom-right "General" box in AutoCAD CUI) -->
+                        <Border Grid.Row="2" Margin="4,0,4,4"
+                                Background="{StaticResource CuiHelpBg}"
+                                BorderBrush="{StaticResource CuiInnerBorder}" BorderThickness="1"
+                                Padding="8,6" MinHeight="64">
+                            <StackPanel>
+                                <TextBlock x:Name="TxtHelpTitle" Text="General" FontWeight="Bold" FontSize="11.5" Foreground="#1A1A1A" Margin="0,0,0,2" />
+                                <TextBlock x:Name="TxtHelpDescription"
+                                           Text="Configure air-gapped offline desktop (.p3dview) or HTML 3D viewer export settings for AutoCAD Plant 3D. Select any property or packaging mode to inspect details."
+                                           FontSize="11" Foreground="#333333" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- ==================== TAB 2 WORKSPACE: LINKED MODELS / REFRESH ==================== -->
+        <Grid x:Name="LinkedModelsGrid" Grid.Row="1" Margin="8,8,8,6" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="58*" MinHeight="140" />
+                <RowDefinition Height="7" />
+                <RowDefinition Height="42*" MinHeight="110" />
+            </Grid.RowDefinitions>
+
+            <!-- TOP PANE: Registered Linked Exported Models -->
+            <Border Grid.Row="0" Background="White" BorderBrush="{StaticResource CuiBorder}" BorderThickness="1">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Height="23"
+                            Background="{StaticResource CuiPaneHeaderBg}"
+                            BorderBrush="{StaticResource CuiInnerBorder}" BorderThickness="0,0,0,1"
+                            Padding="7,0,7,0">
+                        <DockPanel>
+                            <TextBlock x:Name="TxtLinkedSummary" DockPanel.Dock="Right"
+                                       Text="0 linked models"
+                                       FontSize="11" Foreground="{StaticResource CuiMutedText}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="Linked Exported Models (Navisworks-Style Read-Only Refresh)"
+                                       FontWeight="Bold" FontSize="11.5" Foreground="#1E1E1E"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Action Toolbar -->
+                    <Border DockPanel.Dock="Top" Background="{StaticResource CuiToolbarBg}"
+                            BorderBrush="#C8C8C8" BorderThickness="0,0,0,1" Padding="6,4">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                <Button x:Name="BtnRefreshSelected" Style="{StaticResource CuiMiniButton}"
+                                        Content="Refresh Selected" Padding="9,0" Margin="0,0,5,0"
+                                        Click="BtnRefreshSelected_Click"
+                                        ToolTip="Re-extract the selected model from its linked source DWG/XREFs while preserving WorldOriginCad, 3D Pins, Viewpoints, Redlines, and Appended packages" />
+                                <Button x:Name="BtnEditLinkedDwgs" Style="{StaticResource CuiMiniButton}"
+                                        Content="Edit DWGs..." Padding="9,0" Margin="0,0,5,0"
+                                        Click="BtnEditLinkedDwgs_Click"
+                                        ToolTip="Add or remove DWG layers in the selected model while preserving Reviews, Appended packages, encryption, and locked WorldOriginCad (0.0 mm drift)" />
+                                <Button x:Name="BtnRefreshAllOutdated" Style="{StaticResource CuiMiniButton}"
+                                        Content="Refresh All Outdated" Padding="9,0" Margin="0,0,5,0"
+                                        Click="BtnRefreshAllOutdated_Click"
+                                        ToolTip="Refresh every linked model whose source DWG or attached XREF has been modified on disk" />
+                                <Button x:Name="BtnCheckLinksNow" Style="{StaticResource CuiMiniButton}"
+                                        Content="Check Now" Padding="9,0" Margin="0,0,5,0"
+                                        Click="BtnCheckLinksNow_Click"
+                                        ToolTip="Passively check disk timestamps for all linked Master DWG and XREF files (never locks DWG files)" />
+                                <Button x:Name="BtnOpenLinkedViewer" Style="{StaticResource CuiMiniButton}"
+                                        Content="Open in Viewer" Padding="9,0" Margin="0,0,5,0"
+                                        Click="BtnOpenLinkedViewer_Click"
+                                        ToolTip="Open the selected exported model in Plant3DViewer.exe or default browser" />
+                                <Button x:Name="BtnUnlinkModel" Style="{StaticResource CuiMiniButton}"
+                                        Content="Unlink" Padding="9,0"
+                                        Click="BtnUnlinkModel_Click"
+                                        ToolTip="Remove this entry from the local link registry (does not delete any exported model or DWG file)" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Linked Models Table -->
+                    <Grid>
+                        <ListView x:Name="LvLinkedModels"
+                                  BorderThickness="0"
+                                  Background="White"
+                                  SelectionMode="Single"
+                                  SelectionChanged="LvLinkedModels_SelectionChanged"
+                                  FontSize="11.5">
+                            <ListView.View>
+                                <GridView AllowsColumnReorder="False">
+                                    <GridViewColumn Header="Target Model" Width="210">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding DisplayTargetName}"
+                                                           ToolTip="{Binding TargetOutputPath}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           FontWeight="SemiBold" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Source DWG / Modified Files" Width="225">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding SourceSummary}"
+                                                           ToolTip="{Binding SourceToolTip}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Status" Width="230">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding StatusText}"
+                                                           Foreground="{Binding StatusBrush}"
+                                                           FontWeight="{Binding StatusFontWeight}"
+                                                           ToolTip="{Binding StatusText}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Last Export" Width="125">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding LastExportDisplay}"
+                                                           Foreground="#4B5563" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+
+                        <TextBlock x:Name="TxtNoLinkedModels"
+                                   Text="No linked models registered yet. Export a drawing with 'Link to Source DWG' checked to track and refresh it here."
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   TextAlignment="Center" TextWrapping="Wrap" MaxWidth="460"
+                                   FontStyle="Italic" Foreground="#6B7280" FontSize="11.5"
+                                   Visibility="Collapsed" IsHitTestVisible="False" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <GridSplitter Grid.Row="1" Height="7" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+                          Background="Transparent" ResizeDirection="Rows" />
+
+            <!-- BOTTOM PANE: Per-File Master DWG & XREF Breakdown -->
+            <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource CuiBorder}" BorderThickness="1">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Height="23"
+                            Background="{StaticResource CuiPaneHeaderBg}"
+                            BorderBrush="{StaticResource CuiInnerBorder}" BorderThickness="0,0,0,1"
+                            Padding="7,0,7,0">
+                        <DockPanel>
+                            <TextBlock x:Name="TxtSelectedLinkPath" DockPanel.Dock="Right"
+                                       Text=""
+                                       FontSize="10.5" Foreground="{StaticResource CuiMutedText}"
+                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                            <TextBlock Text="Tracked Source Files (Master DWG, XREFs &amp; Federated DWGs)"
+                                       FontWeight="Bold" FontSize="11.5" Foreground="#1E1E1E"
+                                       VerticalAlignment="Center" Margin="0,0,10,0" />
+                        </DockPanel>
+                    </Border>
+
+                    <Grid>
+                        <ListView x:Name="LvSourceFiles"
+                                  BorderThickness="0"
+                                  Background="White"
+                                  SelectionMode="Single"
+                                  FontSize="11">
+                            <ListView.View>
+                                <GridView AllowsColumnReorder="False">
+                                    <GridViewColumn Header="Role" Width="85">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding RoleLabel}" FontWeight="SemiBold" Foreground="#374151" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="DWG File" Width="170">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Status" Width="90">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding StatusText}"
+                                                           Foreground="{Binding StatusBrush}"
+                                                           FontWeight="{Binding StatusFontWeight}" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Last Exported" Width="125">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding RecordedTimeDisplay}" Foreground="#4B5563" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Disk Modified" Width="125">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding CurrentTimeDisplay}" Foreground="{Binding StatusBrush}" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                    <GridViewColumn Header="Full Path" Width="210">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Path}" ToolTip="{Binding Path}"
+                                                           TextTrimming="CharacterEllipsis" Foreground="#595959" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+
+                        <TextBlock x:Name="TxtSelectLinkHint"
+                                   Text="Select a linked model above to inspect its Master DWG and attached XREF timestamps."
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   FontStyle="Italic" Foreground="#6B7280" FontSize="11"
+                                   IsHitTestVisible="False" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- Compact AutoCAD Status & Export Progress Strip -->
+        <Border Grid.Row="2" Margin="8,0,8,6" Background="#F5F5F5" BorderBrush="{StaticResource CuiInnerBorder}" BorderThickness="1" Padding="8,5">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="170" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="TxtProgressStatus" Grid.Column="0"
+                           Text="Ready to export."
+                           FontSize="11" Foreground="#262626"
+                           TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <ProgressBar x:Name="PbExport" Grid.Column="1" Height="12" Minimum="0" Maximum="100" Value="0"
+                             Background="#E2E2E2" Foreground="#2E75B6" BorderBrush="#A6A6A6" BorderThickness="1"
+                             VerticalAlignment="Center" />
+                <Button x:Name="BtnCancelRefresh" Grid.Column="2"
+                        Style="{StaticResource CuiMiniButton}"
+                        Content="Cancel" Margin="8,0,0,0"
+                        Visibility="Collapsed"
+                        Click="BtnCancelRefresh_Click"
+                        ToolTip="Cancel the running background operation immediately" />
+            </Grid>
+        </Border>
+
+        <!-- Bottom Classic AutoCAD Action Buttons Row -->
+        <Border Grid.Row="3" Background="#E6E6E6" BorderBrush="#BDBDBD" BorderThickness="0,1,0,0" Padding="10,7">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left"
+                           Text="Plant3DtoHTML v1.0  &#x2022;  AutoCAD Plant 3D 2026 &amp; 2027"
+                           VerticalAlignment="Center" FontSize="11" Foreground="{StaticResource CuiMutedText}" />
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="BtnExport" Style="{StaticResource CuiDialogButton}"
+                            Content="Export .p3dview" Width="118" IsDefault="True" Margin="0,0,7,0"
+                            Click="BtnExport_Click" />
+                    <Button x:Name="BtnClose" Style="{StaticResource CuiDialogButton}"
+                            Content="Close" Width="82" IsCancel="True"
+                            Click="BtnClose_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

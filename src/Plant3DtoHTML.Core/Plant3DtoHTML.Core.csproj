@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\Viewer\vendor\three.bundle.js" LogicalName="Viewer.vendor.three.bundle.js" />
+    <EmbeddedResource Include="..\Viewer\styles.css" LogicalName="Viewer.styles.css" Condition="Exists('..\Viewer\styles.css')" />
+    <EmbeddedResource Include="..\Viewer\template.html" LogicalName="Viewer.template.html" Condition="Exists('..\Viewer\template.html')" />
+    <EmbeddedResource Include="..\Viewer\js\binaryDecoder.js" LogicalName="Viewer.js.binaryDecoder.js" Condition="Exists('..\Viewer\js\binaryDecoder.js')" />
+    <EmbeddedResource Include="..\Viewer\js\sceneManager.js" LogicalName="Viewer.js.sceneManager.js" Condition="Exists('..\Viewer\js\sceneManager.js')" />
+    <EmbeddedResource Include="..\Viewer\js\pickingEngine.js" LogicalName="Viewer.js.pickingEngine.js" Condition="Exists('..\Viewer\js\pickingEngine.js')" />
+    <EmbeddedResource Include="..\Viewer\js\cameraControls.js" LogicalName="Viewer.js.cameraControls.js" Condition="Exists('..\Viewer\js\cameraControls.js')" />
+    <EmbeddedResource Include="..\Viewer\js\sectionGizmo.js" LogicalName="Viewer.js.sectionGizmo.js" Condition="Exists('..\Viewer\js\sectionGizmo.js')" />
+    <EmbeddedResource Include="..\Viewer\js\uiController.js" LogicalName="Viewer.js.uiController.js" Condition="Exists('..\Viewer\js\uiController.js')" />
+  </ItemGroup>
+
+</Project>

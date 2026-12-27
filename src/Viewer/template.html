@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="p3d-export-id" content="__EXPORT_ID__" />
+  <title>__PAGE_TITLE__ — Plant 3D HTML Viewer</title>
+  <style>
+/*__VIEWER_CSS__*/
+  </style>
+</head>
+<body>
+  <!-- Progressive Loading Overlay -->
+  <div id="loading-overlay">
+    <div class="progress-card">
+      <div style="font-weight:700;font-size:15px;">Plant 3D WebGL2 Mega-Viewer</div>
+      <div class="progress-track">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <div id="progress-text" style="font-size:12px;color:var(--text-secondary);">Initializing 3D engine...</div>
+    </div>
+  </div>
+
+  <!-- Drag & Drop .p3dweb Append Overlay -->
+  <div id="drop-overlay">
+    <div class="progress-card">
+      <div style="font-weight:700;font-size:16px;color:var(--accent);">Drop .p3dweb Area Package to Append</div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">
+        Models are automatically aligned by double-precision CAD World Origin (E, N, EL)
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation & Status Header -->
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="brand-badge">P3D 3D VIEWER</span>
+      <span id="header-model-title" class="model-title">__PAGE_TITLE__</span>
+    </div>
+
+    <div class="topbar-controls">
+      <input type="file" id="file-append-input" accept=".p3dweb,.p3dw" multiple style="display:none;" />
+      <button id="btn-append-model" class="btn btn-primary" title="Append another .p3dweb area or discipline model (Navisworks Append)">+ Append (.p3dweb)</button>
+
+      <select id="select-fps-cap" class="select-ctrl" title="Target Frame Rate (Auto VSync or 15 / 30 / 60 FPS Lock)">
+        <option value="0">FPS: Auto (VSync)</option>
+        <option value="15" selected>FPS Lock: 15 FPS</option>
+        <option value="30">FPS Lock: 30 FPS</option>
+        <option value="60">FPS Lock: 60 FPS</option>
+      </select>
+
+      <select id="select-color-by" class="select-ctrl" title="Color Model By Property">
+        <option value="original">Color: Original CAD</option>
+        <option value="line">Color: Line Number</option>
+        <option value="service">Color: Service</option>
+        <option value="spec">Color: Piping Spec</option>
+        <option value="category">Color: Category</option>
+        <option value="sourceModel">Color: Source XREF / Model</option>
+        <option value="size">Color: Nominal Size</option>
+      </select>
+
+      <div class="sel-color-ctrl" title="Change 3D Selection Highlight Color">
+        <span class="sel-color-lbl">Sel</span>
+        <input type="color" id="input-selection-color" class="sel-color-input" value="#26c7ff" aria-label="Selection Highlight Color" />
+        <button id="btn-sel-color-presets" class="sel-color-caret" type="button" title="Quick Selection Color Presets">▾</button>
+        <div id="sel-color-popover" class="sel-color-popover">
+          <div class="sel-color-pop-title">Selection Color</div>
+          <div class="sel-color-swatches">
+            <button type="button" class="sel-swatch" data-sel-color="#26c7ff" style="background:#26c7ff" title="Cyan (Default)"></button>
+            <button type="button" class="sel-swatch" data-sel-color="#2563eb" style="background:#2563eb" title="Navisworks Blue"></button>
+            <button type="button" class="sel-swatch" data-sel-color="#22c55e" style="background:#22c55e" title="Green"></button>
+            <button type="button" class="sel-swatch" data-sel-color="#facc15" style="background:#facc15" title="Yellow"></button>
+            <button type="button" class="sel-swatch" data-sel-color="#f97316" style="background:#f97316" title="Orange"></button>
+            <button type="button" class="sel-swatch" data-sel-color="#ef4444" style="background:#ef4444" title="Red"></button>
+            <button type="button" class="sel-swatch" data-sel-color="#ec4899" style="background:#ec4899" title="Magenta"></button>
+            <button type="button" class="sel-swatch" data-sel-color="#a855f7" style="background:#a855f7" title="Purple"></button>
+          </div>
+        </div>
+      </div>
+
+      <select id="select-units" class="select-ctrl" title="Display Units">
+        <option value="">Units: Auto (Drawing)</option>
+        <option value="mm">Units: mm</option>
+        <option value="cm">Units: cm</option>
+        <option value="m">Units: m</option>
+        <option value="ft-in">Units: ft-in</option>
+      </select>
+
+      <div class="insul-ctrl" title="Pipe &amp; Fitting Insulation Display">
+        <select id="select-insulation-mode" class="select-ctrl insul-select" title="Insulation Mode: Off / Translucent / Solid Cladding">
+          <option value="off">Insulation: Off</option>
+          <option value="translucent" selected>Insulation: Translucent</option>
+          <option value="solid">Insulation: Solid Cladding</option>
+        </select>
+        <div id="insul-opacity-wrap" class="insul-opacity-wrap" title="Adjust Translucent Insulation Opacity">
+          <input type="range" id="slider-insulation-opacity" class="insul-opacity-slider" min="10" max="85" step="5" value="35" aria-label="Insulation Opacity" />
+          <span id="insul-opacity-val" class="insul-opacity-val">35%</span>
+        </div>
+      </div>
+      <button id="btn-sync-topbar" class="btn" type="button" title="Sync latest comments, markups, and model changes from this HTML file while keeping your current view">Sync</button>
+      <button id="btn-save-topbar" class="btn btn-save" title="Save markups directly to this HTML file (Ctrl+S) | Save As copy (Ctrl+Shift+S)">Save</button>
+      <button id="btn-theme-toggle" class="btn" title="Switch AutoCAD CUI Classic / Dark Mode">Theme</button>
+    </div>
+  </header>
+
+  <!-- Main 3-Column Workspace -->
+  <div class="workspace">
+    <!-- Left Sidebar: Filters, Hierarchy Tree, Appended Models -->
+    <aside id="left-panel" class="side-panel left">
+      <div class="panel-tabs">
+        <button class="tab-btn active" data-group="left" data-target="tab-filters">Filters</button>
+        <button class="tab-btn" data-group="left" data-target="tab-tree">Model Tree</button>
+        <button class="tab-btn" data-group="left" data-target="tab-models">Models / XREFs</button>
+      </div>
+
+      <div class="panel-header-bar">
+        <div class="search-row">
+          <input type="text" id="filter-search-input" class="input-ctrl" placeholder="Search Tag, Line, Spec, Type..." />
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button id="btn-filter-isolate" class="btn btn-sm btn-primary" style="flex:1;">Isolate Filter</button>
+          <button id="btn-filter-select" class="btn btn-sm" style="flex:1;">Select</button>
+          <button id="btn-filter-reset" class="btn btn-sm">Reset</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Multi-Facet Filters -->
+      <div id="tab-filters" class="tab-pane active" data-group="left">
+        <div id="facets-container" class="panel-scroll"></div>
+      </div>
+
+      <!-- Tab 2: Hierarchical Model Tree -->
+      <div id="tab-tree" class="tab-pane" data-group="left">
+        <div id="tree-container" class="panel-scroll"></div>
+      </div>
+
+      <!-- Tab 3: Loaded & Appended Models -->
+      <div id="tab-models" class="tab-pane" data-group="left">
+        <div id="models-container" class="panel-scroll"></div>
+      </div>
+    </aside>
+
+    <!-- Left Panel Resize Handle -->
+    <div id="resizer-left" class="panel-resizer" data-side="left" title="Drag to resize left panel (Double-click to reset)"></div>
+
+    <!-- Center 3D WebGL2 Viewport -->
+    <main class="viewport">
+      <button id="btn-toggle-left" class="edge-toggle left" title="Toggle Left Panel">☰</button>
+      <button id="btn-toggle-right" class="edge-toggle right" title="Toggle Right Panel">☷</button>
+
+      <!-- Walk Mode HUD -->
+      <div id="walk-hud" class="walk-hud">
+        <span><strong>WALK MODE:</strong> WASD Move • Q/E Up-Down • Shift Fast • Drag Look</span>
+        <label class="walk-speed-group" title="Enter Walk Speed in meters per second (or scroll mouse wheel)">
+          Speed:
+          <input type="number" id="walk-speed-input" class="input-ctrl walk-speed-input" min="0.1" max="500" step="0.5" value="8" />
+          <span class="walk-speed-unit">m/s</span>
+        </label>
+      </div>
+
+      <!-- Interactive 3D ViewCube & Preset Views -->
+      <div class="viewcube-box">
+        <canvas id="viewcube-canvas" width="112" height="112" title="Click cube face to orient view"></canvas>
+        <div class="view-presets">
+          <button data-view-preset="ISO">ISO</button>
+          <button data-view-preset="TOP">TOP</button>
+          <button data-view-preset="SOUTH">FRONT</button>
+          <button data-view-preset="EAST">RIGHT</button>
+          <button data-view-preset="FIT">FIT</button>
+          <button id="btn-cam-projection" class="view-proj-btn" type="button" title="Toggle Perspective / Orthographic Projection (P)">Persp</button>
+        </div>
+      </div>
+
+      <!-- Snap Ring, 2D Redline Canvas & 3D Labels/Pins Overlay -->
+      <div id="snap-indicator"></div>
+      <canvas id="redline-canvas" class="redline-canvas"></canvas>
+      <div id="redline-inline-editor-wrap" class="redline-inline-editor-wrap" style="display:none;">
+        <textarea id="redline-inline-textarea" class="redline-inline-textarea" rows="2" placeholder="Type annotation... (Enter to apply, Shift+Enter newline, Esc cancel)"></textarea>
+        <div class="redline-inline-actions">
+          <button type="button" id="btn-redline-text-ok" class="btn btn-sm btn-primary">Apply</button>
+          <button type="button" id="btn-redline-text-cancel" class="btn btn-sm">Cancel</button>
+        </div>
+      </div>
+      <div id="redline-active-badge" class="redline-active-badge" style="display:none;">
+        <span id="redline-active-badge-text">Redline View</span>
+        <button type="button" id="btn-redline-hide-overlay" class="redline-badge-close" title="Hide Redline Overlay">✕</button>
+      </div>
+      <div id="overlay-container"></div>
+      <div id="section-gizmo-hud" class="section-gizmo-hud" style="display:none;"></div>
+
+      <!-- Color Legend Overlay -->
+      <div id="color-legend-box" class="legend-box"></div>
+
+      <!-- Floating Bottom Navisworks Toolbar -->
+      <div class="bottom-toolbar">
+        <button id="btn-mode-orbit" class="btn active" title="Orbit Navigation Mode">Orbit</button>
+        <button id="btn-mode-walk" class="btn" title="First-Person Walk / Fly Mode (WASD)">Walk</button>
+        <div class="toolbar-divider"></div>
+        <button id="btn-fit-all" class="btn" title="Fit Entire Model">Fit All</button>
+        <button id="btn-zoom-selected" class="btn" title="Zoom to Selected">Zoom Sel</button>
+        <div class="toolbar-divider"></div>
+        <button id="btn-isolate-sel" class="btn" title="Isolate Selected Components">Isolate</button>
+        <button id="btn-ghost-toggle" class="btn active" title="Toggle Translucent Ghost/X-Ray for Unisolated Model">Ghost X-Ray</button>
+        <button id="btn-hide-sel" class="btn" title="Hide Selected Components">Hide</button>
+        <button id="btn-show-all" class="btn" title="Show All Components">Show All</button>
+        <div class="toolbar-divider"></div>
+        <button id="btn-tool-section" class="btn" title="Navisworks Section Box & 6 Cutting Planes">Section</button>
+        <button id="btn-tool-measure" class="btn" title="3D Point-to-Point & Shortest Distance Measurement">Measure 3D</button>
+        <button id="btn-tool-pins" class="btn" title="Saved Viewpoints & 3D Review Pins">Pins & Views</button>
+        <button id="btn-tool-bom" class="btn" title="Quick Pipe & Component BOM Summary">Quick BOM</button>
+      </div>
+
+      <canvas id="webgl-canvas"></canvas>
+    </main>
+
+    <!-- Right Panel Resize Handle -->
+    <div id="resizer-right" class="panel-resizer" data-side="right" title="Drag to resize right panel (Double-click to reset)"></div>
+
+    <!-- Right Sidebar: Properties, Section Box, Measure, Viewpoints/Pins, Quick BOM -->
+    <aside id="right-panel" class="side-panel right">
+      <div class="panel-tabs">
+        <button class="tab-btn active" data-group="right" data-target="tab-props">Props</button>
+        <button class="tab-btn" data-group="right" data-target="tab-section">Section</button>
+        <button class="tab-btn" data-group="right" data-target="tab-measure">Measure</button>
+        <button class="tab-btn" data-group="right" data-target="tab-viewpoints">Views/Pins</button>
+        <button class="tab-btn" data-group="right" data-target="tab-bom">BOM</button>
+      </div>
+
+      <!-- Tab 1: Component Properties & COP/BOP -->
+      <div id="tab-props" class="tab-pane active" data-group="right">
+        <div class="panel-scroll">
+          <div id="inspector-empty" class="info-card" style="text-align:center;padding:24px 12px;color:var(--text-secondary);">
+            Click any 3D component to inspect Plant 3D DataLinks properties, COP/BOP elevations, and coordinates.<br/><br/>
+            <small>Double-click a component to zoom directly to it.</small>
+          </div>
+
+          <div id="inspector-content" style="display:none;">
+            <div class="info-card">
+              <div id="insp-title" style="font-weight:700;font-size:13.5px;margin-bottom:2px;">Component</div>
+              <div id="insp-subtitle" style="font-size:11px;color:var(--text-secondary);margin-bottom:8px;">Piping</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <button id="btn-insp-iso-part" class="btn btn-sm">Isolate Part</button>
+                <button id="btn-insp-iso-line" class="btn btn-sm btn-primary">Isolate Line</button>
+                <button id="btn-insp-zoom" class="btn btn-sm">Zoom</button>
+                <button id="btn-insp-copy" class="btn btn-sm">Copy</button>
+              </div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-card-title">Engineering Elevations & Coordinates</div>
+              <div class="metric-grid">
+                <div class="metric-box"><div class="lbl">COP (Center)</div><div id="metric-cop" class="val">-</div></div>
+                <div class="metric-box"><div class="lbl">BOP (Bottom)</div><div id="metric-bop" class="val">-</div></div>
+                <div class="metric-box"><div class="lbl">TOP (Top)</div><div id="metric-top" class="val">-</div></div>
+                <div class="metric-box"><div class="lbl">Pipe Length</div><div id="metric-len" class="val">-</div></div>
+              </div>
+              <div id="metric-coords" style="font-size:11px;color:var(--text-secondary);margin-top:7px;"></div>
+            </div>
+
+            <div class="info-card">
+              <div class="info-card-title">Plant 3D DataLinks Properties</div>
+              <input type="text" id="prop-search-input" class="input-ctrl" placeholder="Filter properties..." style="width:100%;margin-bottom:6px;" />
+              <table class="prop-table">
+                <tbody id="insp-props-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Navisworks Sectioning (Box Mode & 6 Independent Planes + 3D Gizmo) -->
+      <div id="tab-section" class="tab-pane" data-group="right">
+        <div class="panel-scroll">
+          <div class="info-card">
+            <div class="info-card-title sec-header-toggles">
+              <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+                <input type="checkbox" id="cb-section-enabled" />
+                <strong>Enable Sectioning</strong>
+              </label>
+              <span class="sec-header-right-toggles">
+                <label style="display:flex;align-items:center;gap:3px;font-size:11px;cursor:pointer;" title="Show Interactive 3D Gizmo in Viewport">
+                  <input type="checkbox" id="cb-section-gizmo" checked />
+                  <span>3D Gizmo</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:3px;font-size:11px;cursor:pointer;" title="Shade cut cross-section interiors with warm Navisworks tint and cut-edge rim">
+                  <input type="checkbox" id="cb-section-cut-tint" checked />
+                  <span>Cut Tint</span>
+                </label>
+                <label style="display:flex;align-items:center;gap:3px;font-size:11px;cursor:pointer;" title="Keep 3D RGB Gizmo anchored inside zoomed viewport automatically (Orbit &amp; Walk)">
+                  <input type="checkbox" id="cb-sec-follow-view" checked />
+                  <span>Follow View</span>
+                </label>
+              </span>
+            </div>
+
+            <!-- Mode Switcher: Box vs 6 Independent Planes -->
+            <div class="segmented-bar" style="margin-bottom:8px;">
+              <button id="btn-sec-mode-box" class="btn btn-sm active" type="button">Box Mode</button>
+              <button id="btn-sec-mode-planes" class="btn btn-sm" type="button">Planes (6)</button>
+            </div>
+
+            <!-- 3D Gizmo Transform Bar -->
+            <div class="sec-sub-label">3D Viewport Gizmo</div>
+            <div class="segmented-bar" style="margin-bottom:6px;">
+              <button id="btn-sec-gizmo-move" class="btn btn-sm active" type="button" title="Move section with Navisworks RGB XYZ arrows or planar drag squares">Move</button>
+              <button id="btn-sec-gizmo-rotate" class="btn btn-sm" type="button" title="Rotate section with 3D rings around active pivot (Hold Shift for 5° snap)">Rotate</button>
+              <button id="btn-sec-gizmo-scale" class="btn btn-sm" type="button" title="Scale Section Box along XYZ cube handles or center uniform cube (Hold Shift for 0.1m snap)">Scale</button>
+              <button id="btn-sec-gizmo-faces" class="btn btn-sm" type="button" title="Drag 6 individual Box face handles">Faces (6)</button>
+            </div>
+            <div class="plane-offset-header" style="margin-bottom:4px;">
+              <span class="sec-sub-label" style="margin-bottom:0;">Gizmo Opacity</span>
+              <span id="val-gizmo-opacity" class="plane-offset-val">85%</span>
+            </div>
+            <input type="range" id="slider-gizmo-opacity" class="plane-offset-slider" min="15" max="100" step="5" value="85" aria-label="3D Gizmo Opacity" style="margin-bottom:8px;" />
+
+            <!-- Quick Navisworks Actions -->
+            <div class="sec-actions-grid">
+              <button id="btn-sec-align-surface" class="btn btn-sm" type="button" title="Click any 3D face on the model to snap active cutting plane to that surface">Align to Surface</button>
+              <button id="btn-sec-align-line" class="btn btn-sm" type="button" title="Click 2 points along a skewed pipe or beam to cut perpendicular to that line">Align to Line</button>
+              <button id="btn-sec-place-gizmo" class="btn btn-sm" type="button" title="Click any 3D point to pin the RGB Gizmo &amp; Rotate pivot (or Ctrl+Click directly on model)">Place Gizmo</button>
+            </div>
+            <div class="sec-actions-row2">
+              <button id="btn-sec-fit-view" class="btn btn-sm btn-primary" type="button" style="flex:1.05 1 auto;" title="Wrap Section Box tightly around current zoomed view (or snap active plane to view center)">Fit to View</button>
+              <button id="btn-sec-fit-sel" class="btn btn-sm" type="button" style="flex:1.3 1 auto;" title="Fit Section Box / Active Plane to current selection">Fit to Selection</button>
+              <button id="btn-sec-save-vp" class="btn btn-sm" type="button" style="flex:0.95 1 auto;" title="Save current camera and section state as a Viewpoint">Save View</button>
+              <button id="btn-sec-reset" class="btn btn-sm" type="button" style="flex:0.7 1 auto;" title="Reset section to full model bounds">Reset</button>
+            </div>
+
+            <div id="section-status-text" class="tool-status-hint" style="display:none;"></div>
+          </div>
+
+          <!-- Box Mode Exact Numeric Controls -->
+          <div id="sec-box-controls" class="info-card">
+            <div class="info-card-title">
+              <span>Section Box Coordinates</span>
+              <span id="sec-box-unit-badge" class="unit-badge">mm</span>
+            </div>
+
+            <div class="coord-grid-header">
+              <span>Axis</span><span>Min</span><span>Max</span>
+            </div>
+            <div class="coord-grid-row">
+              <span class="axis-tag axis-x">E (X)</span>
+              <input type="number" id="num-box-xmin" class="input-ctrl input-num-sm" step="any" />
+              <input type="number" id="num-box-xmax" class="input-ctrl input-num-sm" step="any" />
+            </div>
+            <div class="coord-grid-row">
+              <span class="axis-tag axis-y">N (Y)</span>
+              <input type="number" id="num-box-ymin" class="input-ctrl input-num-sm" step="any" />
+              <input type="number" id="num-box-ymax" class="input-ctrl input-num-sm" step="any" />
+            </div>
+            <div class="coord-grid-row">
+              <span class="axis-tag axis-z">EL (Z)</span>
+              <input type="number" id="num-box-zmin" class="input-ctrl input-num-sm" step="any" />
+              <input type="number" id="num-box-zmax" class="input-ctrl input-num-sm" step="any" />
+            </div>
+
+            <div class="info-card-title" style="margin-top:8px;">
+              <span>Box Size (W × D × H)</span>
+              <span id="sec-box-size-unit-badge" class="unit-badge">mm</span>
+            </div>
+            <div class="rot-grid">
+              <label><span class="axis-tag axis-x">W (E)</span><input type="number" id="num-box-sx" class="input-ctrl input-num-sm" step="any" min="0.01" /></label>
+              <label><span class="axis-tag axis-y">D (N)</span><input type="number" id="num-box-sy" class="input-ctrl input-num-sm" step="any" min="0.01" /></label>
+              <label><span class="axis-tag axis-z">H (EL)</span><input type="number" id="num-box-sz" class="input-ctrl input-num-sm" step="any" min="0.01" /></label>
+            </div>
+
+            <div class="info-card-title" style="margin-top:8px;">
+              <span>Box Rotation (°)</span>
+              <button id="btn-box-reset-rot" class="btn btn-sm" type="button" title="Reset Box Rotation to 0°">0°</button>
+            </div>
+            <div class="rot-grid">
+              <label><span class="axis-tag axis-x">Rx</span><input type="number" id="num-box-rx" class="input-ctrl input-num-sm" step="1" value="0" /></label>
+              <label><span class="axis-tag axis-y">Ry</span><input type="number" id="num-box-ry" class="input-ctrl input-num-sm" step="1" value="0" /></label>
+              <label><span class="axis-tag axis-z">Rz</span><input type="number" id="num-box-rz" class="input-ctrl input-num-sm" step="1" value="0" /></label>
+            </div>
+          </div>
+
+          <!-- Planes Mode (6 Independent Cutting Planes) -->
+          <div id="sec-planes-controls" style="display:none;">
+            <div class="info-card">
+              <div class="info-card-title">
+                <span>Cutting Planes (Up to 6)</span>
+                <label style="display:flex;align-items:center;gap:4px;font-size:11px;cursor:pointer;" title="Link all enabled cutting planes so Move and Rotate transform them rigidly together">
+                  <input type="checkbox" id="cb-sec-link-planes" />
+                  <span>Link Planes</span>
+                </label>
+              </div>
+              <div id="sec-planes-list" class="sec-planes-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Navisworks-Style 3D Measurement -->
+      <div id="tab-measure" class="tab-pane" data-group="right">
+        <div class="panel-scroll">
+          <div class="info-card">
+            <div class="info-card-title">Navisworks 3D Measurement</div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <button id="btn-meas-pt" class="btn btn-sm" type="button" style="flex:1;">Point-to-Point</button>
+              <button id="btn-meas-obj" class="btn btn-sm" type="button" style="flex:1;">Shortest Distance</button>
+            </div>
+
+            <!-- Axis Lock Controls (Free / X / Y / Z) -->
+            <div class="sec-sub-label">Axis Lock (Shortcuts: X / Y / Z, Esc cancel)</div>
+            <div class="axis-lock-bar">
+              <button id="btn-meas-lock-none" class="btn btn-sm active" data-axis-lock="none" type="button">Free</button>
+              <button id="btn-meas-lock-x" class="btn btn-sm axis-btn-x" data-axis-lock="X" type="button" title="Lock along CAD Easting (X)">Lock X</button>
+              <button id="btn-meas-lock-y" class="btn btn-sm axis-btn-y" data-axis-lock="Y" type="button" title="Lock along CAD Northing (Y)">Lock Y</button>
+              <button id="btn-meas-lock-z" class="btn btn-sm axis-btn-z" data-axis-lock="Z" type="button" title="Lock along CAD Elevation (Z)">Lock Z</button>
+            </div>
+
+            <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;margin:8px 0 5px;cursor:pointer;">
+              <input type="checkbox" id="cb-meas-snap" checked />
+              Snap to Vertices &amp; Pipe Centerlines
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;margin-bottom:8px;cursor:pointer;">
+              <input type="checkbox" id="cb-meas-guides" checked />
+              Show ΔX / ΔY / ΔZ 3D Guide Lines
+            </label>
+
+            <div id="measure-status-text" class="tool-status-hint">
+              Select a measurement mode above.
+            </div>
+            <button id="btn-meas-clear" class="btn btn-sm btn-danger" type="button" style="width:100%;">Clear All Measurements</button>
+          </div>
+
+          <div id="measure-history-list"></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Saved Viewpoints, Navisworks Redline Markups & 3D Review Pins -->
+      <div id="tab-viewpoints" class="tab-pane" data-group="right">
+        <div class="panel-scroll">
+          <div class="info-card">
+            <div class="info-card-title">
+              <span>Saved Viewpoints</span>
+              <span id="active-redline-target-badge" class="unit-badge" style="display:none;">Active</span>
+            </div>
+            <div class="search-row" style="margin-bottom:6px;">
+              <input type="text" id="input-viewpoint-name" class="input-ctrl" placeholder="Viewpoint name..." />
+              <button id="btn-save-viewpoint" class="btn btn-sm btn-primary">+ Save</button>
+            </div>
+            <div id="viewpoints-list"></div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-title">
+              <span>Navisworks Redline Markups</span>
+              <span style="display:flex;gap:3px;">
+                <button id="btn-redline-undo" class="btn btn-sm" type="button" title="Undo last Redline shape (Ctrl+Z)">↶ Undo</button>
+                <button id="btn-redline-clear" class="btn btn-sm btn-danger" type="button" title="Clear all Redline markups on active Viewpoint / Issue">Clear All</button>
+              </span>
+            </div>
+
+            <div class="sec-sub-label">Drawing &amp; Annotation Tools</div>
+            <div class="redline-tool-grid">
+              <button id="btn-redline-tool-cloud" class="btn btn-sm redline-tool-btn" data-redline-tool="redline-cloud" type="button" title="Revision Cloud: Drag box to draw scalloped cloud">☁ Cloud</button>
+              <button id="btn-redline-tool-arrow" class="btn btn-sm redline-tool-btn" data-redline-tool="redline-arrow" type="button" title="Arrow: Drag tail to arrowhead">↗ Arrow</button>
+              <button id="btn-redline-tool-callout" class="btn btn-sm redline-tool-btn" data-redline-tool="redline-callout" type="button" title="Callout / Leader Text: Drag from target point to text box">💬 Callout</button>
+              <button id="btn-redline-tool-text" class="btn btn-sm redline-tool-btn" data-redline-tool="redline-text" type="button" title="Text: Click on viewport to type inline comment">T Text</button>
+              <button id="btn-redline-tool-freehand" class="btn btn-sm redline-tool-btn" data-redline-tool="redline-freehand" type="button" title="Freehand: Drag to sketch freehand line">✎ Freehand</button>
+              <button id="btn-redline-tool-box" class="btn btn-sm redline-tool-btn" data-redline-tool="redline-box" type="button" title="Box: Drag rectangle markup">▭ Box</button>
+              <button id="btn-redline-tool-ellipse" class="btn btn-sm redline-tool-btn" data-redline-tool="redline-ellipse" type="button" title="Ellipse: Drag oval/circle markup">◯ Ellipse</button>
+              <button id="btn-redline-tool-erase" class="btn btn-sm redline-tool-btn" data-redline-tool="redline-erase" type="button" title="Erase: Click any markup shape to delete it">⌫ Erase</button>
+            </div>
+
+            <div class="sec-sub-label" style="margin-top:8px;">Color, Thickness &amp; Font Size</div>
+            <div class="redline-style-row">
+              <input type="color" id="input-redline-color" class="sel-color-input" value="#ef4444" title="Custom Redline Color" aria-label="Redline Color" />
+              <div class="redline-swatches">
+                <button type="button" class="redline-swatch active" data-redline-color="#ef4444" style="background:#ef4444" title="Red"></button>
+                <button type="button" class="redline-swatch" data-redline-color="#facc15" style="background:#facc15" title="Yellow"></button>
+                <button type="button" class="redline-swatch" data-redline-color="#22c55e" style="background:#22c55e" title="Green"></button>
+                <button type="button" class="redline-swatch" data-redline-color="#26c7ff" style="background:#26c7ff" title="Cyan"></button>
+                <button type="button" class="redline-swatch" data-redline-color="#3b82f6" style="background:#3b82f6" title="Blue"></button>
+                <button type="button" class="redline-swatch" data-redline-color="#f97316" style="background:#f97316" title="Orange"></button>
+                <button type="button" class="redline-swatch" data-redline-color="#ec4899" style="background:#ec4899" title="Magenta"></button>
+                <button type="button" class="redline-swatch" data-redline-color="#ffffff" style="background:#ffffff" title="White"></button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:5px;margin-top:6px;">
+              <select id="select-redline-thickness" class="select-ctrl" style="flex:1;" title="Redline Stroke Thickness">
+                <option value="thin">Line: Thin</option>
+                <option value="medium" selected>Line: Medium</option>
+                <option value="thick">Line: Thick</option>
+              </select>
+              <select id="select-redline-fontsize" class="select-ctrl" style="flex:1;" title="Redline Text &amp; Callout Font Size">
+                <option value="small">Text: Small</option>
+                <option value="medium" selected>Text: Medium</option>
+                <option value="large">Text: Large</option>
+              </select>
+            </div>
+
+            <div id="redline-status-text" class="tool-status-hint" style="margin-bottom:0;">
+              Select a Redline tool above to draw clouds, arrows, callouts, or text on the model.
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-title">3D Review Pins / Issue Markups</div>
+            <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px;">
+              <input type="text" id="pin-title-input" class="input-ctrl" placeholder="Issue title (e.g. Pipe Clash / Valve Access)" />
+              <div style="display:flex;gap:5px;">
+                <select id="pin-severity-select" class="select-ctrl" style="flex:1;">
+                  <option value="Info">Severity: Info</option>
+                  <option value="Warning" selected>Severity: Warning</option>
+                  <option value="Clash">Severity: Clash</option>
+                </select>
+                <input type="text" id="pin-author-input" class="input-ctrl" placeholder="Author" style="width:110px;" />
+              </div>
+              <input type="text" id="pin-note-input" class="input-ctrl" placeholder="Comment / action required..." />
+              <button id="btn-start-place-pin" class="btn btn-primary">+ Click on 3D Model to Place 3D Pin</button>
+            </div>
+
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <button id="btn-export-review-json" class="btn btn-sm" style="flex:1;">Export JSON</button>
+              <input type="file" id="file-import-review" accept=".json" style="display:none;" />
+              <button id="btn-import-review-json" class="btn btn-sm" style="flex:1;">Import JSON</button>
+            </div>
+
+            <div class="pin-filter-bar">
+              <div class="pin-filter-controls">
+                <select id="pin-filter-severity" class="select-ctrl" title="Filter pins by severity">
+                  <option value="all" selected>All Sev</option>
+                  <option value="Clash">Clash</option>
+                  <option value="Warning">Warning</option>
+                  <option value="Info">Info</option>
+                </select>
+                <select id="pin-filter-status" class="select-ctrl" title="Filter pins by status">
+                  <option value="all" selected>All Status</option>
+                  <option value="open">Open</option>
+                  <option value="resolved">Resolved</option>
+                </select>
+                <input type="text" id="pin-filter-search" class="input-ctrl" placeholder="Filter pins..." />
+              </div>
+              <div class="pin-filter-meta-row">
+                <span id="pins-filter-summary" class="pins-filter-summary"></span>
+                <label class="pin-hide-resolved-toggle" title="Hide resolved 3D pin markers in the viewport">
+                  <input type="checkbox" id="cb-hide-resolved-pins-3d" />
+                  <span>Hide resolved in 3D</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="pins-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Quick BOM & CSV Export -->
+      <div id="tab-bom" class="tab-pane" data-group="right">
+        <div class="panel-scroll">
+          <div class="info-card">
+            <div class="info-card-title">
+              <span>Quick Bill of Materials</span>
+              <button id="btn-export-bom-csv" class="btn btn-sm btn-primary">Export CSV</button>
+            </div>
+            <select id="select-bom-scope" class="select-ctrl" style="width:100%;margin-bottom:8px;">
+              <option value="visible">Scope: All Visible / Isolated Items</option>
+              <option value="selected">Scope: Current Selection Only</option>
+            </select>
+            <div class="metric-grid" style="grid-template-columns:1fr 1fr 1fr;">
+              <div class="metric-box"><div class="lbl">Parts</div><div id="bom-total-parts" class="val">0</div></div>
+              <div class="metric-box"><div class="lbl">Pipe Len</div><div id="bom-total-length" class="val">0</div></div>
+              <div class="metric-box"><div class="lbl">Lines</div><div id="bom-total-lines" class="val">0</div></div>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <table class="prop-table">
+              <thead>
+                <tr>
+                  <th>Line</th>
+                  <th>Type</th>
+                  <th>Size</th>
+                  <th>Qty</th>
+                  <th>Len</th>
+                </tr>
+              </thead>
+              <tbody id="bom-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Vendored Offline Three.js Core -->
+  <script>
+/*__THREE_BUNDLE_JS__*/
+  </script>
+
+  <!-- Embedded or Chunked Model Boot Payload -->
+  <!--__BOOT_DATA_SCRIPTS__-->
+
+  <!-- Embedded Review Session (Viewpoints, 3D Pins, Comments & Redline Markups) -->
+  <script id="p3d-embedded-review-data" type="application/json">{}</script>
+
+  <!-- Plant3D Mega-Viewer Application -->
+  <script>
+/*__VIEWER_APP_JS__*/
+  </script>
+</body>
+</html>

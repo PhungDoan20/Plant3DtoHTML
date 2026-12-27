@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Plant3DViewer</AssemblyName>
+    <RootNamespace>Plant3DtoHTML.Desktop</RootNamespace>
+    <Deterministic>true</Deterministic>
+    <ApplicationTitle>Plant 3D Offline Viewer</ApplicationTitle>
+    <Description>Air-Gapped Offline Secure Desktop Viewer for AutoCAD Plant 3D (.p3dview / .html / .p3dweb)</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Plant3DtoHTML.Core\Plant3DtoHTML.Core.csproj" />
+  </ItemGroup>
+
+</Project>
